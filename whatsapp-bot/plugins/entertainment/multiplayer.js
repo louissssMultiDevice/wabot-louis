@@ -7,7 +7,7 @@
  */
 
 const { section, formatRupiah } = require('../../lib/formatter');
-const { pickRandom } = require('../../lib/helpers');
+const { pickRandom, resolvePublicBaseUrl } = require('../../lib/helpers');
 const {
   PLAYER_COLORS,
   renderSnakeLadderBoard,
@@ -21,11 +21,6 @@ const {
 const sessionHub = require('../../system/sessionHub');
 const gameEngine = require('../../system/gameSessionEngine');
 const { renderChessCardPng } = require('../../lib/chessSvgRenderer');
-
-function resolvePublicBaseUrl() {
-  const raw = String(process.env.APP_URL || process.env.SHARED_APP_URL || '').trim().replace(/\/+$/, '');
-  return raw || 'http://localhost:3000';
-}
 
 function makeWebSessionForRoom(room, actorName, actorNumber) {
   try {

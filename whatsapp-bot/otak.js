@@ -24,6 +24,8 @@ let reconnectTimer = null;
 let manualStop = false;
 let activeAiClient = null;
 let activeListeners = {};
+let lastStartOptions = { method: 'qr', pairingNumber: undefined };
+let pendingRestartNotify = null;
 
 const connectionState = {
   status: 'idle', // idle | connecting | qr | pairing | open | closed | logged_out | error
@@ -110,6 +112,23 @@ function initializeCore({ startAutomation = false, silentLogs = false } = {}) {
   };
 }
 
+function normalizeWaPhone(raw) {
+  const digits = String(raw || '').replace(/[^0-9]/g, '');
+  if (!digits) return '';
+  return digits.startsWith('0') ? `62${digits.slice(1)}` : digits;
+}
+
+function resolveDefaultPairingNumber() {
+  try {
+    const s = db.initialized ? db.getSettings() : null;
+    const configured = normalizeWaPhone(s?.pairingNumber);
+    if (configured.length >= 8 && configured.length <= 15) return configured;
+  } catch {
+    // fallback to owner
+  }
+  return normalizeWaPhone(process.env.PAIRING_NUMBER || settings.owner?.number || '');
+}
+
 /**
  * Start live WhatsApp connection via Baileys.
  * Supports QR Code or Pairing Code (ideal for Panel Neara & Pterodactyl).
@@ -156,11 +175,10 @@ async function startWhatsAppBot(options = {}) {
   const { Boom } = require('@hapi/boom');
   const pino = require('pino');
 
-  const requestedPairing = String(options.pairingNumber || process.env.PAIRING_NUMBER || '').replace(
-    /[^0-9]/g,
-    ''
-  );
-  const method = options.method || (requestedPairing ? 'pairing' : 'qr');
+  const rawRequested = normalizeWaPhone(options.pairingNumber || process.env.PAIRING_NUMBER || '');
+  const method = options.method || (rawRequested ? 'pairing' : 'qr');
+  const requestedPairing = method === 'pairing' ? (rawRequested || resolveDefaultPairingNumber()) : '';
+  lastStartOptions = { method, pairingNumber: method === 'pairing' ? requestedPairing : undefined };
 
   setConnectionState({
     status: 'connecting',
@@ -275,6 +293,24 @@ async function startWhatsAppBot(options = {}) {
         connectedUser,
         connectedAt: new Date().toISOString(),
       });
+
+      if (pendingRestartNotify && pendingRestartNotify.chatId && Date.now() - pendingRestartNotify.requestedAt < 90_000) {
+        const targetChat = pendingRestartNotify.chatId;
+        pendingRestartNotify = null;
+        setTimeout(async () => {
+          if (activeSocket !== sock) return;
+          try {
+            const sent = await sock.sendMessage(targetChat, {
+              text: `✅ *${settings.botName}* berhasil direstart dan kembali online!`,
+            });
+            trackSentMessageId(sent?.key?.id);
+          } catch {
+            // ignore notification failure
+          }
+        }, 800);
+      } else {
+        pendingRestartNotify = null;
+      }
     } else if (connection === 'close') {
       activeSocket = null;
       automation.attachSocket(null);
@@ -507,7 +543,7 @@ async function stopWhatsAppBot() {
   return getConnectionSnapshot();
 }
 
-async function resetSession() {
+async function resetSession(options = {}) {
   await stopWhatsAppBot();
   const sessionsDir = path.resolve(config.paths.sessions);
   if (fs.existsSync(sessionsDir)) {
@@ -529,8 +565,49 @@ async function resetSession() {
     connectedUser: null,
     connectedAt: null,
   });
-  logger.info('WA', 'Folder sessions/ dibersihkan. Siap untuk QR atau Pairing Code baru.');
+  logger.info('WA', 'Sesi lama dibersihkan (sessions/). Siap untuk sesi baru.');
+
+  if (options?.autoStart) {
+    const nextMethod = options.method === 'qr' ? 'qr' : 'pairing';
+    const nextNumber =
+      nextMethod === 'pairing'
+        ? normalizeWaPhone(options.pairingNumber) || resolveDefaultPairingNumber()
+        : undefined;
+    startWhatsAppBot({
+      method: nextMethod,
+      pairingNumber: nextNumber,
+      aiClient: options.aiClient,
+      listeners: options.listeners,
+    }).catch((err) => {
+      logger.error('WA', `Gagal memulai sesi baru: ${err.message}`);
+    });
+  }
+
   return getConnectionSnapshot();
+}
+
+async function restartWhatsAppBot(options = {}) {
+  const nextMethod = options.method || (hasSavedSession() ? 'qr' : lastStartOptions.method || 'qr');
+  const nextPairingNumber =
+    nextMethod === 'pairing'
+      ? normalizeWaPhone(options.pairingNumber) || lastStartOptions.pairingNumber || resolveDefaultPairingNumber()
+      : undefined;
+
+  pendingRestartNotify = options.notifyChatId
+    ? { chatId: String(options.notifyChatId), requestedAt: Date.now() }
+    : null;
+
+  await stopWhatsAppBot();
+  db.reload();
+  pluginManager.loadAll();
+  logger.info('WA', 'Memulai ulang bot, memuat ulang plugin & database...');
+
+  return await startWhatsAppBot({
+    method: nextMethod,
+    pairingNumber: nextPairingNumber,
+    aiClient: options.aiClient || activeAiClient,
+    listeners: options.listeners || activeListeners,
+  });
 }
 
 if (require.main === module) {
@@ -544,7 +621,9 @@ module.exports = {
   initializeCore,
   startWhatsAppBot,
   stopWhatsAppBot,
+  restartWhatsAppBot,
   resetSession,
+  resolveDefaultPairingNumber,
   getConnectionSnapshot,
   getSocket: () => activeSocket,
   handleMessage,

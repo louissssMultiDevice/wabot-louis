@@ -62,6 +62,7 @@ const DEFAULT_SCHEMAS = {
     autoVnSummary: true,
     voicePersona: 'Kore',
     handleSelfMessages: true,
+    pairingNumber: '',
     stickerPackname: 'Sticker By',
     stickerAuthor: 'Neara Bot',
     welcomeMessage: 'Selamat datang di *{group}*! Ketik `.menu` untuk melihat layanan Neara Bot.',

@@ -1,13 +1,21 @@
 'use strict';
 
 /**
- * adapters/tiktok.js — TikTok public video adapter + keyword search
+ * adapters/tiktok.js — TikTok public video, photo/slideshow, audio adapter + keyword search
  * Download: TikWM -> Siputzx /api/d/tiktok -> Siputzx /api/d/socialdl -> Optional Cobalt
- * Search: TikWM challenge/search -> challenge/posts (returns real playable TikTok videos)
+ * Search: TikWM challenge/search -> challenge/posts (returns real playable TikTok videos & photo slideshows)
  */
 
+const fs = require('fs');
+const { execFile } = require('child_process');
+const { promisify } = require('util');
 const { fetchJson, fetchBuffer } = require('../../../lib/httpSafe');
 const { validateUrl, sanitizeFileName } = require('../validator');
+const { ensureJpegBuffer } = require('../utils/contactSheet');
+const { createTempFilePath, removeTempFile } = require('../utils/cleanup');
+
+const execFileAsync = promisify(execFile);
+const MAX_SLIDESHOW_IMAGES = 12;
 
 function canHandle(url) {
   try {
@@ -20,32 +28,257 @@ function canHandle(url) {
 
 function normalizePlayUrl(rawUrl) {
   if (!rawUrl || typeof rawUrl !== 'string') return null;
-  if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) return rawUrl;
-  if (rawUrl.startsWith('//')) return `https:${rawUrl}`;
-  if (rawUrl.startsWith('/')) return `https://www.tikwm.com${rawUrl}`;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed;
+  if (trimmed.startsWith('//')) return `https:${trimmed}`;
+  if (trimmed.startsWith('/')) return `https://www.tikwm.com${trimmed}`;
+  return null;
+}
+
+function isHtmlResponse(dl) {
+  return String(dl?.contentType || '').toLowerCase().includes('text/html');
+}
+
+function isAudioResponse(dl, rawUrl = '') {
+  const ct = String(dl?.contentType || '').toLowerCase();
+  if (ct.startsWith('audio/')) return true;
+  return /\.(mp3|m4a|aac|ogg|wav)(\?|$)/i.test(String(rawUrl || dl?.finalUrl || ''));
+}
+
+function extractImageUrlList(rawList) {
+  const arr = Array.isArray(rawList) ? rawList : rawList ? [rawList] : [];
+  const seen = new Set();
+  const out = [];
+  for (const entry of arr) {
+    const raw =
+      typeof entry === 'string'
+        ? entry
+        : entry?.url || entry?.source || entry?.image || entry?.download || entry?.src || null;
+    const normalized = normalizePlayUrl(raw);
+    if (normalized && !seen.has(normalized)) {
+      seen.add(normalized);
+      out.push(normalized);
+    }
+  }
+  return out;
+}
+
+async function normalizeSlideImage(dl, sourceUrl) {
+  if (!dl || isHtmlResponse(dl) || !Buffer.isBuffer(dl.buffer) || dl.buffer.length < 400) {
+    return null;
+  }
+  const cleanMime = String(dl.contentType || '').split(';')[0].trim().toLowerCase();
+  const lowerUrl = String(sourceUrl || dl.finalUrl || '').toLowerCase();
+  const isGif = cleanMime === 'image/gif' || /\.gif(\?|$)/i.test(lowerUrl);
+  if (isGif) {
+    return { buffer: dl.buffer, mimeType: 'image/gif', ext: 'gif' };
+  }
+  const needsJpegConversion =
+    cleanMime.includes('webp') ||
+    cleanMime.includes('avif') ||
+    cleanMime.includes('heic') ||
+    cleanMime === 'application/octet-stream' ||
+    !cleanMime.startsWith('image/') ||
+    /\.(webp|avif|heic)(\?|$)/i.test(lowerUrl);
+
+  if (needsJpegConversion) {
+    try {
+      const jpgBuf = await ensureJpegBuffer(dl.buffer, { maxWidth: 1600, quality: 90 });
+      return { buffer: jpgBuf, mimeType: 'image/jpeg', ext: 'jpg' };
+    } catch {
+      if (!cleanMime.startsWith('image/')) return null;
+    }
+  }
+
+  if (cleanMime === 'image/png') {
+    return { buffer: dl.buffer, mimeType: 'image/png', ext: 'png' };
+  }
+  return {
+    buffer: dl.buffer,
+    mimeType: cleanMime.startsWith('image/') ? cleanMime : 'image/jpeg',
+    ext: cleanMime.includes('png') ? 'png' : 'jpg',
+  };
+}
+
+async function downloadSlideshow(rawImageUrls, { timeoutMs, maxBytes, title, author, id, provider }) {
+  const uniqueUrls = extractImageUrlList(rawImageUrls);
+  if (uniqueUrls.length === 0) return null;
+
+  const targetUrls = uniqueUrls.slice(0, MAX_SLIDESHOW_IMAGES);
+  const slides = new Array(targetUrls.length).fill(null);
+  const batchSize = 4;
+
+  for (let i = 0; i < targetUrls.length; i += batchSize) {
+    const chunk = targetUrls.slice(i, i + batchSize);
+    await Promise.all(
+      chunk.map(async (imgUrl, offset) => {
+        try {
+          const dl = await fetchBuffer(imgUrl, {
+            timeoutMs: Math.min(timeoutMs, 20_000),
+            maxBytes,
+          });
+          const normalized = await normalizeSlideImage(dl, imgUrl);
+          if (normalized && normalized.buffer.length <= maxBytes) {
+            slides[i + offset] = normalized;
+          }
+        } catch {
+          // Skip broken slide without aborting remaining slides
+        }
+      })
+    );
+  }
+
+  const validSlides = slides.filter(Boolean);
+  if (validSlides.length === 0) return null;
+
+  const totalFound = uniqueUrls.length;
+  const shownCount = validSlides.length;
+  const first = validSlides[0];
+  const baseId = id || Date.now();
+
+  const extraMedia = validSlides.slice(1).map((slide, idx) => {
+    const slideNum = idx + 2;
+    const isLast = slideNum === shownCount;
+    const capSuffix =
+      isLast && totalFound > shownCount ? ` (menampilkan ${shownCount} dari ${totalFound} foto)` : '';
+    return {
+      type: 'image',
+      buffer: slide.buffer,
+      mimeType: slide.mimeType,
+      fileName: sanitizeFileName(`tiktok-${baseId}-slide-${slideNum}.${slide.ext}`, slide.ext),
+      caption: `Slide ${slideNum}/${shownCount}${capSuffix}`,
+    };
+  });
+
+  return {
+    platform: 'tiktok',
+    provider,
+    type: 'image',
+    title: String(title || 'TikTok Slide').trim().slice(0, 140),
+    author: String(author || '').trim().slice(0, 60),
+    buffer: first.buffer,
+    mimeType: first.mimeType,
+    fileName: sanitizeFileName(`tiktok-${baseId}-slide-1.${first.ext}`, first.ext),
+    slideCount: shownCount,
+    totalSlides: totalFound,
+    extraMedia,
+  };
+}
+
+async function tryVideoCandidates(rawCandidates, { timeoutMs, maxBytes, title, author, id, provider }) {
+  const seen = new Set();
+  for (const raw of rawCandidates) {
+    const mediaUrl = normalizePlayUrl(raw);
+    if (!mediaUrl || seen.has(mediaUrl)) continue;
+    seen.add(mediaUrl);
+    try {
+      const dl = await fetchBuffer(mediaUrl, { timeoutMs, maxBytes });
+      if (isHtmlResponse(dl) || isAudioResponse(dl, mediaUrl) || dl.buffer.length <= 1000) {
+        continue;
+      }
+      return {
+        platform: 'tiktok',
+        provider,
+        type: 'video',
+        title: String(title || 'TikTok Video').trim().slice(0, 140),
+        author: String(author || '').trim().slice(0, 60),
+        buffer: dl.buffer,
+        mimeType: 'video/mp4',
+        fileName: sanitizeFileName(`tiktok-${id || Date.now()}.mp4`, 'mp4'),
+      };
+    } catch {
+      // Try next candidate
+    }
+  }
+  return null;
+}
+
+async function convertVideoBufferToMp3(inputBuffer, maxBytes) {
+  const inPath = createTempFilePath('mp4');
+  const outPath = createTempFilePath('mp3');
+  try {
+    await fs.promises.writeFile(inPath, inputBuffer);
+    await execFileAsync(
+      'ffmpeg',
+      ['-y', '-i', inPath, '-vn', '-codec:a', 'libmp3lame', '-b:a', '128k', outPath],
+      { timeout: 45_000 }
+    );
+    const buf = await fs.promises.readFile(outPath);
+    if (!buf.length || buf.length > maxBytes) {
+      throw new Error('Ukuran MP3 hasil konversi tidak valid.');
+    }
+    return buf;
+  } finally {
+    await removeTempFile(inPath);
+    await removeTempFile(outPath);
+  }
+}
+
+async function tryAudioCandidates(rawCandidates, { timeoutMs, maxBytes, title, author, id, provider }) {
+  const seen = new Set();
+  for (const raw of rawCandidates) {
+    const audioUrl = normalizePlayUrl(raw);
+    if (!audioUrl || seen.has(audioUrl)) continue;
+    seen.add(audioUrl);
+    try {
+      const dl = await fetchBuffer(audioUrl, { timeoutMs, maxBytes });
+      if (isHtmlResponse(dl) || dl.buffer.length <= 1000) continue;
+      const cleanMime = String(dl.contentType || '').split(';')[0].trim().toLowerCase();
+      if (cleanMime.startsWith('video/')) {
+        const mp3Buf = await convertVideoBufferToMp3(dl.buffer, maxBytes);
+        return {
+          platform: 'tiktok',
+          provider: `${provider} (Audio)`,
+          type: 'audio',
+          title: String(title || 'TikTok Audio').trim().slice(0, 140),
+          author: String(author || '').trim().slice(0, 60),
+          buffer: mp3Buf,
+          mimeType: 'audio/mpeg',
+          fileName: sanitizeFileName(`tiktok-${id || Date.now()}.mp3`, 'mp3'),
+        };
+      }
+      return {
+        platform: 'tiktok',
+        provider: `${provider} (Audio)`,
+        type: 'audio',
+        title: String(title || 'TikTok Audio').trim().slice(0, 140),
+        author: String(author || '').trim().slice(0, 60),
+        buffer: dl.buffer,
+        mimeType: cleanMime.startsWith('audio/') ? cleanMime : 'audio/mpeg',
+        fileName: sanitizeFileName(`tiktok-${id || Date.now()}.mp3`, 'mp3'),
+      };
+    } catch {
+      // Try next audio candidate
+    }
+  }
   return null;
 }
 
 function normalizeTikWmVideo(v) {
   const id = String(v?.video_id || v?.id || '');
   const author = String(v?.author?.unique_id || v?.author?.nickname || '').trim();
+  const images = extractImageUrlList(v?.images);
+  const isPhoto = images.length > 0;
   const url =
     author && id
-      ? `https://www.tiktok.com/@${author}/video/${id}`
+      ? `https://www.tiktok.com/@${author}/${isPhoto ? 'photo' : 'video'}/${id}`
       : id
         ? `https://www.tiktok.com/video/${id}`
         : null;
   return {
     platform: 'tiktok',
     id,
-    title: String(v?.title || 'TikTok Video').trim().slice(0, 140),
+    isPhoto,
+    images,
+    title: String(v?.title || (isPhoto ? 'TikTok Slide' : 'TikTok Video')).trim().slice(0, 140),
     author: author || 'tiktok',
     nickname: String(v?.author?.nickname || author || 'TikTok').trim(),
     duration: Number(v?.duration || 0),
     views: Number(v?.play_count || 0),
     likes: Number(v?.digg_count || 0),
-    coverUrl: normalizePlayUrl(v?.cover || v?.origin_cover || v?.ai_dynamic_cover),
-    playUrl: normalizePlayUrl(v?.play || v?.hdplay || v?.wmplay),
+    coverUrl: normalizePlayUrl(v?.cover || v?.origin_cover || v?.ai_dynamic_cover || images[0]),
+    playUrl: isPhoto ? null : normalizePlayUrl(v?.play || v?.hdplay || v?.wmplay),
     url,
   };
 }
@@ -127,7 +360,7 @@ async function discoverChallenges(query) {
 }
 
 /**
- * Search public TikTok videos with real cursor pagination & strict deduplication across pages.
+ * Search public TikTok videos/slides with real cursor pagination & strict deduplication across pages.
  * Returns { items, pool, cursorState, exhausted }.
  */
 async function searchMore(query, options = {}) {
@@ -196,7 +429,7 @@ async function searchMore(query, options = {}) {
 
       for (const raw of videos) {
         const video = normalizeTikWmVideo(raw);
-        if (!video.id || (!video.playUrl && !video.url)) continue;
+        if (!video.id || (!video.playUrl && !video.isPhoto && !video.url)) continue;
         if (isTikTokSeen(video, workingSeen)) continue;
         markTikTokSeen(video, workingSeen);
         if (items.length < maxItems) items.push(video);
@@ -241,7 +474,7 @@ async function getInfo(url) {
     if (data?.title || data?.author_name) {
       return {
         platform: 'tiktok',
-        title: data.title || 'TikTok Video',
+        title: data.title || 'TikTok Media',
         author: data.author_name || '',
         url: parsed.toString(),
       };
@@ -255,24 +488,28 @@ async function getInfo(url) {
     { timeoutMs: 15_000 }
   );
   if (data?.code === 0 && data?.data) {
+    const isPhoto = Array.isArray(data.data.images) && data.data.images.length > 0;
     return {
       platform: 'tiktok',
-      title: data.data.title || 'TikTok Video',
+      title: data.data.title || (isPhoto ? 'TikTok Slide' : 'TikTok Video'),
       author: data.data.author?.unique_id || data.data.author?.nickname || '',
       duration: data.data.duration ? `${data.data.duration}s` : null,
+      isPhoto,
+      slideCount: isPhoto ? data.data.images.length : 0,
       url: parsed.toString(),
     };
   }
-  throw new Error('Metadata video TikTok publik tidak dapat diakses.');
+  throw new Error('Metadata TikTok publik tidak dapat diakses.');
 }
 
 async function download(url, options = {}) {
   const parsed = validateUrl(url, 'tiktok');
   const timeoutMs = options.timeoutMs || 30_000;
   const maxBytes = options.maxBytes || 25 * 1024 * 1024;
+  const mode = options.mode === 'audio' ? 'audio' : 'auto';
   const errors = [];
 
-  // 1. TikWM
+  // 1. TikWM (supports both video and photo slideshow posts; prioritizes images before play audio)
   try {
     const { data } = await fetchJson(
       `https://www.tikwm.com/api/?url=${encodeURIComponent(parsed.toString())}`,
@@ -280,34 +517,39 @@ async function download(url, options = {}) {
     );
     if (data?.code === 0 && data?.data) {
       const item = data.data;
-      const mediaUrl = normalizePlayUrl(item.play || item.wmplay);
-      if (mediaUrl) {
-        const dl = await fetchBuffer(mediaUrl, { timeoutMs, maxBytes });
-        if (!dl.contentType.includes('text/html')) {
-          return {
-            platform: 'tiktok',
-            provider: 'TikWM',
-            type: 'video',
-            title: item.title || 'TikTok Video',
-            author: item.author?.unique_id || item.author?.nickname || '',
-            buffer: dl.buffer,
-            mimeType: 'video/mp4',
-            fileName: sanitizeFileName(`tiktok-${item.id || Date.now()}.mp4`, 'mp4'),
-          };
+      const author = item.author?.unique_id || item.author?.nickname || '';
+
+      if (mode === 'audio') {
+        const audioRes = await tryAudioCandidates(
+          [item.music, item.music_info?.play, item.play, item.wmplay],
+          { timeoutMs, maxBytes, title: item.title, author, id: item.id, provider: 'TikWM' }
+        );
+        if (audioRes) return audioRes;
+      } else {
+        if (Array.isArray(item.images) && item.images.length > 0) {
+          const slideRes = await downloadSlideshow(item.images, {
+            timeoutMs,
+            maxBytes,
+            title: item.title || 'TikTok Slide',
+            author,
+            id: item.id,
+            provider: 'TikWM (Foto)',
+          });
+          if (slideRes) return slideRes;
         }
-      }
-      if (Array.isArray(item.images) && item.images.length > 0) {
-        const dl = await fetchBuffer(item.images[0], { timeoutMs, maxBytes });
-        return {
-          platform: 'tiktok',
-          provider: 'TikWM (Foto)',
-          type: 'image',
-          title: item.title || 'TikTok Slide',
-          author: item.author?.unique_id || '',
-          buffer: dl.buffer,
-          mimeType: dl.contentType || 'image/jpeg',
-          fileName: sanitizeFileName(`tiktok-${item.id || Date.now()}.jpg`, 'jpg'),
-        };
+
+        const videoRes = await tryVideoCandidates(
+          [item.play, item.hdplay, item.wmplay],
+          {
+            timeoutMs,
+            maxBytes,
+            title: item.title || 'TikTok Video',
+            author,
+            id: item.id,
+            provider: 'TikWM',
+          }
+        );
+        if (videoRes) return videoRes;
       }
     }
     errors.push(data?.msg || 'media publik tidak ditemukan');
@@ -315,60 +557,73 @@ async function download(url, options = {}) {
     errors.push(`TikWM: ${err.message}`);
   }
 
-  // 2. Siputzx /api/d/tiktok (handles both legacy flat strings and new nested { sd, hd, watermark } schema)
+  // 2. Siputzx /api/d/tiktok (handles both photo slides and video streams)
   try {
     const { data } = await fetchJson(
       `https://api.siputzx.my.id/api/d/tiktok?url=${encodeURIComponent(parsed.toString())}`,
       { timeoutMs: Math.min(timeoutMs, 20_000) }
     );
     const d = data?.data;
-    const pickStr = (...vals) => vals.find((v) => typeof v === 'string' && /^https?:\/\//i.test(v)) || null;
-    const videoObj = d?.video && typeof d.video === 'object' ? d.video : null;
-    const mediaUrl = pickStr(
-      d?.video_nowm,
-      typeof d?.video === 'string' ? d.video : null,
-      videoObj?.sd?.url,
-      videoObj?.sd?.source,
-      videoObj?.noWatermark?.url,
-      videoObj?.hd?.url,
-      videoObj?.hd?.source,
-      videoObj?.watermark?.url,
-      d?.play,
-      Array.isArray(d?.videos) ? d.videos[0]?.url || d.videos[0] : null
-    );
-    if (mediaUrl) {
-      const dl = await fetchBuffer(mediaUrl, { timeoutMs, maxBytes });
-      if (!dl.contentType.includes('text/html') && dl.buffer.length > 1000) {
-        return {
-          platform: 'tiktok',
+    if (d) {
+      const videoObj = d?.video && typeof d.video === 'object' ? d.video : null;
+      const audioObj = d?.audio && typeof d.audio === 'object' ? d.audio : null;
+      const title = String(d?.title || d?.description || 'TikTok Media').slice(0, 140);
+      const author = String(d?.username || d?.author?.unique_id || d?.author?.nickname || d?.author || '').slice(0, 60);
+
+      if (mode === 'audio') {
+        const audioRes = await tryAudioCandidates(
+          [
+            typeof d?.audio === 'string' ? d.audio : null,
+            audioObj?.url,
+            audioObj?.source,
+            d?.music,
+            d?.music_info?.play,
+            d?.video_nowm,
+            d?.play,
+          ],
+          { timeoutMs, maxBytes, title, author, id: d?.id, provider: 'Siputzx TikTok' }
+        );
+        if (audioRes) return audioRes;
+      } else {
+        const slideUrls = extractImageUrlList(
+          d?.images || d?.photos || d?.slides || (d?.photo ? [d.photo] : [])
+        );
+        if (slideUrls.length > 0) {
+          const slideRes = await downloadSlideshow(slideUrls, {
+            timeoutMs,
+            maxBytes,
+            title: title || 'TikTok Slide',
+            author,
+            id: d?.id,
+            provider: 'Siputzx TikTok (Foto)',
+          });
+          if (slideRes) return slideRes;
+        }
+
+        const videoCandidates = [
+          d?.video_nowm,
+          typeof d?.video === 'string' ? d.video : null,
+          videoObj?.sd?.url,
+          videoObj?.sd?.source,
+          videoObj?.noWatermark?.url,
+          videoObj?.hd?.url,
+          videoObj?.hd?.source,
+          videoObj?.watermark?.url,
+          d?.play,
+          ...(Array.isArray(d?.videos) ? d.videos.map((v) => v?.url || v) : []),
+        ];
+        const videoRes = await tryVideoCandidates(videoCandidates, {
+          timeoutMs,
+          maxBytes,
+          title,
+          author,
+          id: d?.id,
           provider: 'Siputzx TikTok',
-          type: 'video',
-          title: String(d?.title || d?.description || 'TikTok Video').slice(0, 120),
-          author: String(d?.username || d?.author || '').slice(0, 60),
-          buffer: dl.buffer,
-          mimeType: 'video/mp4',
-          fileName: sanitizeFileName(`tiktok-${d?.id || Date.now()}.mp4`, 'mp4'),
-        };
+        });
+        if (videoRes) return videoRes;
       }
     }
-    const imgItem = Array.isArray(d?.images) ? d.images[0] : null;
-    const imageUrl = pickStr(typeof imgItem === 'string' ? imgItem : imgItem?.url || imgItem?.source);
-    if (imageUrl) {
-      const dl = await fetchBuffer(imageUrl, { timeoutMs, maxBytes });
-      if (!dl.contentType.includes('text/html') && dl.buffer.length > 1000) {
-        return {
-          platform: 'tiktok',
-          provider: 'Siputzx TikTok (Foto)',
-          type: 'image',
-          title: String(d?.title || d?.description || 'TikTok Slide').slice(0, 120),
-          author: String(d?.username || d?.author || '').slice(0, 60),
-          buffer: dl.buffer,
-          mimeType: dl.contentType.split(';')[0].trim() || 'image/jpeg',
-          fileName: sanitizeFileName(`tiktok-${d?.id || Date.now()}.jpg`, 'jpg'),
-        };
-      }
-    }
-    errors.push('Siputzx TikTok: tautan video tidak tersedia');
+    errors.push('Siputzx TikTok: tautan media tidak tersedia');
   } catch (err) {
     errors.push(`Siputzx TikTok: ${err.message}`);
   }
@@ -380,34 +635,36 @@ async function download(url, options = {}) {
       { timeoutMs: Math.min(timeoutMs, 20_000) }
     );
     const d = data?.data;
-    const videoUrl = d?.videos?.[0]?.url || null;
-    const imageUrl = d?.images?.[0]?.url || d?.images?.[0] || null;
-    if (videoUrl) {
-      const dl = await fetchBuffer(videoUrl, { timeoutMs, maxBytes });
-      if (!dl.contentType.includes('text/html') && dl.buffer.length > 1000) {
-        return {
-          platform: 'tiktok',
-          provider: 'SocialDL',
-          type: 'video',
-          title: d?.title || 'TikTok Video',
-          author: d?.author?.username || d?.author?.nickname || '',
-          buffer: dl.buffer,
-          mimeType: 'video/mp4',
-          fileName: sanitizeFileName(`tiktok-${d?.id || Date.now()}.mp4`, 'mp4'),
-        };
+    if (d) {
+      const title = d?.title || 'TikTok Media';
+      const author = d?.author?.username || d?.author?.nickname || '';
+
+      if (mode === 'audio') {
+        const audioRes = await tryAudioCandidates(
+          [d?.audio, d?.music, d?.audios?.[0]?.url || d?.audios?.[0], d?.videos?.[0]?.url],
+          { timeoutMs, maxBytes, title, author, id: d?.id, provider: 'SocialDL' }
+        );
+        if (audioRes) return audioRes;
+      } else {
+        const slideUrls = extractImageUrlList(d?.images || d?.photos || d?.slides);
+        if (slideUrls.length > 0) {
+          const slideRes = await downloadSlideshow(slideUrls, {
+            timeoutMs,
+            maxBytes,
+            title,
+            author,
+            id: d?.id,
+            provider: 'SocialDL (Foto)',
+          });
+          if (slideRes) return slideRes;
+        }
+
+        const videoRes = await tryVideoCandidates(
+          Array.isArray(d?.videos) ? d.videos.map((v) => v?.url || v) : [],
+          { timeoutMs, maxBytes, title, author, id: d?.id, provider: 'SocialDL' }
+        );
+        if (videoRes) return videoRes;
       }
-    } else if (typeof imageUrl === 'string' && imageUrl.startsWith('http')) {
-      const dl = await fetchBuffer(imageUrl, { timeoutMs, maxBytes });
-      return {
-        platform: 'tiktok',
-        provider: 'SocialDL (Foto)',
-        type: 'image',
-        title: d?.title || 'TikTok Slide',
-        author: d?.author?.username || '',
-        buffer: dl.buffer,
-        mimeType: dl.contentType || 'image/jpeg',
-        fileName: sanitizeFileName(`tiktok-${d?.id || Date.now()}.jpg`, 'jpg'),
-      };
     }
   } catch (err) {
     errors.push(`SocialDL: ${err.message}`);
@@ -416,14 +673,14 @@ async function download(url, options = {}) {
   // 4. Optional Cobalt
   if (typeof options.cobaltDownload === 'function') {
     try {
-      const cobalt = await options.cobaltDownload(parsed.toString(), { audioOnly: false });
+      const cobalt = await options.cobaltDownload(parsed.toString(), { audioOnly: mode === 'audio' });
       if (cobalt) return { ...cobalt, platform: 'tiktok' };
     } catch (err) {
       errors.push(`Cobalt: ${err.message}`);
     }
   }
 
-  throw new Error(`Video TikTok publik tidak dapat diunduh (${errors.join(' | ')}).`);
+  throw new Error(`Media TikTok publik tidak dapat diunduh (${errors.join(' | ')}).`);
 }
 
 module.exports = {

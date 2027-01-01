@@ -15,6 +15,7 @@ const { getGeminiClient, hasGeminiKey } = require('../../lib/gemini');
 const { synthesizeStyledVoice, wavBufferToOpus, wavBufferToMp3 } = require('../../lib/ttsAudio');
 const { injectAppleEmojisInSvg } = require('../../lib/appleEmoji');
 const { section } = require('../../lib/formatter');
+const { resolvePublicBaseUrl } = require('../../lib/helpers');
 const {
   esc,
   wrapByWidth,
@@ -23,11 +24,6 @@ const {
   extractContextInfo,
   renderAvatarSvg,
 } = require('./fakeMockupHelpers');
-
-function resolvePublicBaseUrl() {
-  const raw = String(process.env.APP_URL || process.env.SHARED_APP_URL || '').trim().replace(/\/+$/, '');
-  return raw || 'http://localhost:3000';
-}
 
 function getLatestOpenSidangForChat(chatId) {
   return sessionHub.listSessions({ status: 'open', limit: 30 })

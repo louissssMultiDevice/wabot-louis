@@ -1011,6 +1011,7 @@ export default function App() {
             <WhatsAppPanelView
               ownerNumber={state.identity.owner.number}
               ownerName={state.identity.owner.name}
+              configuredPairingNumber={state.botSettings.pairingNumber || ''}
             />
           )}
 

@@ -91,6 +91,25 @@ function scheduleFlush() {
   if (typeof flushTimer.unref === 'function') flushTimer.unref();
 }
 
+function resetWrappedStats(groupId = null) {
+  if (flushTimer) {
+    clearTimeout(flushTimer);
+    flushTimer = null;
+  }
+  const current = loadWrappedCache();
+  let removed = 0;
+  if (groupId) {
+    const kept = current.filter((b) => b.groupId !== groupId);
+    removed = current.length - kept.length;
+    cachedStats = kept;
+  } else {
+    removed = current.length;
+    cachedStats = [];
+  }
+  db.write('wrapped_stats', cachedStats);
+  return removed;
+}
+
 function trimTopMap(obj, maxKeys = 160) {
   const entries = Object.entries(obj || {});
   if (entries.length <= maxKeys) return obj;
@@ -559,6 +578,7 @@ module.exports = {
   },
   recordWrappedActivity,
   flushNow,
+  resetWrappedStats,
   renderWrappedPosterPng,
   buildSummaryFromBucket,
   async execute(ctx) {

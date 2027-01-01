@@ -149,6 +149,18 @@ function extractCommandText(msg) {
   return '';
 }
 
+function resolvePublicBaseUrl() {
+  const raw = String(
+    process.env.PUBLIC_APP_URL ||
+    process.env.SHARED_APP_URL ||
+    process.env.APP_URL ||
+    ''
+  )
+    .trim()
+    .replace(/\/+$/, '');
+  return raw || 'http://localhost:3000';
+}
+
 module.exports = {
   normalizePhone,
   toJid,
@@ -160,4 +172,5 @@ module.exports = {
   pickRandom,
   clamp,
   extractCommandText,
+  resolvePublicBaseUrl,
 };

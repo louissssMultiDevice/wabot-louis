@@ -29,6 +29,8 @@ const { transcribeAndSummarizeAudio } = require(path.join(BOT_ROOT, 'system', 'a
 const { synthesizeNaturalVoice, ALLOWED_VOICES } = require(path.join(BOT_ROOT, 'plugins', 'productivity', 'voice.js'));
 const musicPlugin = require(path.join(BOT_ROOT, 'plugins', 'entertainment', 'music.js'));
 const sidangPlugin = require(path.join(BOT_ROOT, 'plugins', 'entertainment', 'sidang.js'));
+const tarotDeck = require(path.join(BOT_ROOT, 'lib', 'tarotDeck.js'));
+const { synthesizeStyledVoice, wavBufferToMp3 } = require(path.join(BOT_ROOT, 'lib', 'ttsAudio.js'));
 
 // Small in-memory LRU cache for streamed party tracks (avoids re-downloading on seek/multi-listener)
 const partyAudioCache = new Map<string, { buffer: Buffer; ts: number }>();
@@ -505,11 +507,23 @@ app.get('/api/whatsapp/status', async (_req: Request, res: Response) => {
   }
 });
 
+function normalizeWaPhoneInput(raw: unknown): string {
+  const digits = String(raw || '').replace(/[^0-9]/g, '');
+  if (!digits) return '';
+  return digits.startsWith('0') ? `62${digits.slice(1)}` : digits;
+}
+
+function getEffectivePanelPairingNumber(): string {
+  const configured = normalizeWaPhoneInput(db.getSettings()?.pairingNumber);
+  if (configured.length >= 8 && configured.length <= 15) return configured;
+  return normalizeWaPhoneInput(settings.owner.number) || settings.owner.number;
+}
+
 app.post('/api/whatsapp/start', async (req: Request, res: Response) => {
   try {
     const method = req.body?.method === 'pairing' ? 'pairing' : 'qr';
-    const rawNumber = String(req.body?.pairingNumber || '').replace(/[^0-9]/g, '');
-    const normalizedNumber = rawNumber.startsWith('0') ? '62' + rawNumber.slice(1) : rawNumber;
+    const explicitNumber = normalizeWaPhoneInput(req.body?.pairingNumber);
+    const normalizedNumber = explicitNumber || getEffectivePanelPairingNumber();
 
     if (method === 'pairing' && (normalizedNumber.length < 8 || normalizedNumber.length > 15)) {
       res.status(400).json({
@@ -556,9 +570,34 @@ app.post('/api/whatsapp/stop', async (_req: Request, res: Response) => {
   }
 });
 
-app.post('/api/whatsapp/reset', async (_req: Request, res: Response) => {
+app.post('/api/whatsapp/reset', async (req: Request, res: Response) => {
   try {
-    await otak.resetSession();
+    const recreate = req.body?.recreate === true;
+    const method = req.body?.method === 'qr' ? 'qr' : 'pairing';
+    const explicitNumber = normalizeWaPhoneInput(req.body?.pairingNumber);
+    const normalizedNumber = explicitNumber || getEffectivePanelPairingNumber();
+
+    if (recreate && method === 'pairing' && (normalizedNumber.length < 8 || normalizedNumber.length > 15)) {
+      res.status(400).json({
+        error: 'Nomor WhatsApp untuk sesi baru tidak valid. Periksa pengaturan di Admin > Settings.',
+      });
+      return;
+    }
+
+    await otak.resetSession({
+      autoStart: recreate,
+      method,
+      pairingNumber: method === 'pairing' ? normalizedNumber : undefined,
+      aiClient: runAiPrompt,
+      listeners: {
+        onStatus: () => {},
+        onQR: () => {},
+        onPairingCode: () => {},
+      },
+    });
+    if (recreate) {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+    }
     const whatsapp = await buildWhatsAppPayload();
     res.json({ whatsapp, logs: logger.getRecent(50) });
   } catch (err: unknown) {
@@ -1988,6 +2027,21 @@ app.patch('/api/settings', (req: Request, res: Response) => {
     if (typeof req.body?.welcomeMessage === 'string') {
       patch.welcomeMessage = req.body.welcomeMessage.trim().slice(0, 600);
     }
+    if (req.body?.pairingNumber !== undefined) {
+      const rawPairing = String(req.body.pairingNumber ?? '').trim();
+      if (!rawPairing) {
+        patch.pairingNumber = '';
+      } else {
+        const normalizedPairing = normalizeWaPhoneInput(rawPairing);
+        if (normalizedPairing.length < 8 || normalizedPairing.length > 15) {
+          res.status(400).json({
+            error: 'Nomor WhatsApp Pairing Panel tidak valid. Gunakan format 628xxxxxxxxxx atau kosongkan untuk memakai nomor Owner.',
+          });
+          return;
+        }
+        patch.pairingNumber = normalizedPairing;
+      }
+    }
     if (req.body?.ai && typeof req.body.ai === 'object') {
       const incoming = req.body.ai as Record<string, unknown>;
       const aiPatch: Record<string, unknown> = {
@@ -3283,6 +3337,81 @@ app.post('/api/sessions/:id/verdict', async (req: Request, res: Response) => {
     });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Gagal menjatuhkan vonis.';
+    res.status(400).json({ error: message });
+  }
+});
+
+// Generate AI Tarot reading once 3 cards are selected in the interactive session
+app.post('/api/sessions/:id/tarot-read', async (req: Request, res: Response) => {
+  try {
+    const session = sessionHub.getSession(req.params.id);
+    if (!session || session.type !== 'tarot') {
+      res.status(404).json({ error: 'Sesi tarot tidak ditemukan.' });
+      return;
+    }
+    const st = session.state || {};
+    const picked = Array.isArray(st.picked) ? st.picked : [];
+    if (picked.length < 3) {
+      res.status(400).json({ error: 'Pilih 3 kartu tarot terlebih dahulu.' });
+      return;
+    }
+    const reading = await tarotDeck.generateTarotReading({
+      topic: st.topic || 'umum',
+      question: st.question || '',
+      seekerName: st.seekerName || session.createdBy || 'Sahabat Neara',
+      picked,
+    });
+    const updated = sessionHub.applyAction(
+      session.id,
+      'save_reading',
+      { reading },
+      'Neara Oracle',
+      'NEARA-ORACLE'
+    );
+    res.json({
+      ok: true,
+      reading,
+      session: sessionHub.getPublicSession(updated, ''),
+      summaryText: sessionHub.formatSessionSummaryText(updated),
+    });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Gagal menyusun ramalan tarot.';
+    res.status(400).json({ error: message });
+  }
+});
+
+// Synthesize spoken Oracle Voice reading for a completed Tarot spread
+app.post('/api/sessions/:id/tarot-voice', async (req: Request, res: Response) => {
+  try {
+    const session = sessionHub.getSession(req.params.id);
+    if (!session || session.type !== 'tarot') {
+      res.status(404).json({ error: 'Sesi tarot tidak ditemukan.' });
+      return;
+    }
+    const reading = session.state?.reading;
+    if (!reading) {
+      res.status(400).json({ error: 'Klik Baca Ramalan Lengkap terlebih dahulu.' });
+      return;
+    }
+    const spoken = `${reading.headline}. ${reading.summary} ${reading.advice}`;
+    const wav = await synthesizeStyledVoice(spoken, {
+      voice: 'Zephyr',
+      style: 'Pembaca kartu tarot Indonesia yang tenang, hangat, elegan, dan sedikit jenaka',
+    });
+    let mimeType = wav.mimeType || 'audio/wav';
+    let finalBuf = wav.buffer;
+    try {
+      finalBuf = await wavBufferToMp3(wav.buffer, '96k');
+      mimeType = 'audio/mpeg';
+    } catch {
+      // fall back to WAV if mp3 conversion unavailable
+    }
+    res.json({
+      ok: true,
+      audioDataUrl: `data:${mimeType};base64,${finalBuf.toString('base64')}`,
+    });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Suara peramal tidak tersedia.';
     res.status(400).json({ error: message });
   }
 });

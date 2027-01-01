@@ -19,6 +19,8 @@ const { detectAdapter, getAdapterByPlatform } = require('./detector');
 const cache = require('./utils/cache');
 const { createTempFilePath, removeTempFile, sweepStaleTempFiles } = require('./utils/cleanup');
 
+const { ensureJpegBuffer } = require('./utils/contactSheet');
+
 let activeDownloads = 0;
 const activeUsers = new Set();
 const cooldowns = new Map();
@@ -94,6 +96,55 @@ async function callOptionalCobalt(targetUrl, { audioOnly = false, videoQuality =
   if ((data?.status === 'tunnel' || data?.status === 'redirect') && data?.url) {
     downloadUrl = data.url;
   } else if (data?.status === 'picker' && Array.isArray(data?.picker) && data.picker.length > 0) {
+    const photoItems = !audioOnly ? data.picker.filter((p) => p?.type === 'photo' && p?.url) : [];
+    if (photoItems.length > 1) {
+      const sliced = photoItems.slice(0, 12);
+      const downloaded = [];
+      for (const item of sliced) {
+        try {
+          const itemDl = await fetchBuffer(item.url, {
+            timeoutMs: Math.min(runtime.timeoutMs, 20_000),
+            maxBytes: runtime.maxBytes,
+          });
+          if (!itemDl.contentType.includes('text/html') && itemDl.buffer.length >= 400) {
+            let outBuf = itemDl.buffer;
+            let outMime = String(itemDl.contentType || 'image/jpeg').split(';')[0].trim().toLowerCase();
+            let ext = outMime.includes('png') ? 'png' : 'jpg';
+            if (outMime.includes('webp') || !outMime.startsWith('image/')) {
+              try {
+                outBuf = await ensureJpegBuffer(itemDl.buffer, { maxWidth: 1600, quality: 90 });
+                outMime = 'image/jpeg';
+                ext = 'jpg';
+              } catch {
+                // Keep original
+              }
+            }
+            downloaded.push({ buffer: outBuf, mimeType: outMime, ext });
+          }
+        } catch {
+          // Skip failed item
+        }
+      }
+      if (downloaded.length > 0) {
+        const first = downloaded[0];
+        return {
+          provider: 'Cobalt API',
+          type: 'image',
+          buffer: first.buffer,
+          mimeType: first.mimeType,
+          fileName: sanitizeFileName(`cobalt-slide-1.${first.ext}`, first.ext),
+          slideCount: downloaded.length,
+          totalSlides: photoItems.length,
+          extraMedia: downloaded.slice(1).map((slide, idx) => ({
+            type: 'image',
+            buffer: slide.buffer,
+            mimeType: slide.mimeType,
+            fileName: sanitizeFileName(`cobalt-slide-${idx + 2}.${slide.ext}`, slide.ext),
+            caption: `Slide ${idx + 2}/${downloaded.length}`,
+          })),
+        };
+      }
+    }
     downloadUrl = data.picker[0].url || null;
     fileName = fileName || (data.picker[0].type === 'photo' ? 'media.jpg' : 'media.mp4');
   }
@@ -171,6 +222,12 @@ async function processDownload({ url, expectedPlatform = null, mode = 'video', s
 
     // Check file size and MIME format
     validateFileResult(adapterResult, runtime.maxBytes);
+
+    if (Array.isArray(adapterResult.extraMedia)) {
+      adapterResult.extraMedia = adapterResult.extraMedia.filter(
+        (item) => item && Buffer.isBuffer(item.buffer) && item.buffer.length > 0 && item.buffer.length <= runtime.maxBytes
+      );
+    }
 
     // Stage briefly in whatsapp-bot/temp/ for integrity verification, then clean immediately
     const ext = String(adapterResult.fileName || '').split('.').pop() || 'bin';

@@ -9,7 +9,7 @@
 const dns = require('dns').promises;
 const net = require('net');
 const sharp = require('sharp');
-const { getAttachedMedia, downloadMediaBuffer, unwrapContent, extractContextInfo: mediaExtractContextInfo } = require('../../lib/mediaInput');
+const { getAttachedMedia, getAttachedMediaCaption, downloadMediaBuffer, unwrapContent, extractContextInfo: mediaExtractContextInfo } = require('../../lib/mediaInput');
 const { toJid, normalizePhone } = require('../../lib/helpers');
 const { injectAppleEmojisInSvg, estimateTextRunWidth } = require('../../lib/appleEmoji');
 let defaultSettings = null;
@@ -250,11 +250,11 @@ async function isSafePublicUrl(rawUrl) {
   }
 }
 
-async function getAttachedImageBuffer(rawMessage) {
+async function getAttachedImageBuffer(rawMessage, sock = null) {
   try {
     const media = getAttachedMedia(rawMessage, ['image']);
     if (!media) return null;
-    const buf = await downloadMediaBuffer(media, MAX_MEDIA_BYTES);
+    const buf = await downloadMediaBuffer(media, MAX_MEDIA_BYTES, sock);
     return buf && buf.length > 0 ? buf : null;
   } catch {
     return null;
@@ -347,19 +347,7 @@ function extractContextInfo(rawMessage) {
 }
 
 function extractQuotedImageBuffer(rawMessage) {
-  const root = unwrapContent(rawMessage);
-  if (!root) return null;
-  const ctxInfo = mediaExtractContextInfo(rawMessage);
-  if (ctxInfo?.quotedMessage) {
-    const q = unwrapContent(ctxInfo.quotedMessage);
-    if (q?.imageMessage) {
-      return getAttachedMedia(rawMessage, ['image']);
-    }
-  }
-  if (root.imageMessage) {
-    return getAttachedMedia(rawMessage, ['image']);
-  }
-  return null;
+  return getAttachedMedia(rawMessage, ['image']);
 }
 
 async function resolveAvatarCandidates({ sock, rawMessage, ctxInfo }) {
@@ -439,7 +427,7 @@ async function resolveMockupAvatarDataUri({
     const imgMedia = extractQuotedImageBuffer(rawMessage);
     if (imgMedia) {
       try {
-        const buf = await downloadMediaBuffer(imgMedia, MAX_MEDIA_BYTES);
+        const buf = await downloadMediaBuffer(imgMedia, MAX_MEDIA_BYTES, sock);
         if (Buffer.isBuffer(buf) && buf.length > 100) {
           return bufferToCircleAvatarDataUri(buf, 160);
         }
@@ -528,6 +516,7 @@ module.exports = {
   parseOrientationToken,
   looksLikeTimeLabel,
   getAttachedImageBuffer,
+  getAttachedMediaCaption,
   bufferToRoundedDataUri,
   bufferToCircleAvatarDataUri,
   fetchAvatarFromUrlDataUri,

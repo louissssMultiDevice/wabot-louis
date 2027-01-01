@@ -29,7 +29,7 @@ const { fetchLyrics } = require('./utils/lyrics');
 
 const PLAY_VERSION_VARIANTS = ['acoustic', 'live', 'cover', 'sped up', 'slowed', 'remix'];
 const AUTO_DL_URL_RE =
-  /^(?:https?:\/\/)?(?:www\.|m\.|vt\.|vm\.|music\.)?(youtube\.com|youtu\.be|tiktok\.com|instagram\.com|instagr\.am|facebook\.com|fb\.watch|twitter\.com|x\.com|pinterest\.com|pin\.it)\/\S+$/i;
+  /^(?:https?:\/\/)?(?:www\.|m\.|vt\.|vm\.|t\.|music\.)?(youtube\.com|youtu\.be|tiktok\.com|instagram\.com|instagr\.am|facebook\.com|fb\.watch|twitter\.com|x\.com|pinterest\.com|pin\.it)\/\S+$/i;
 
 function detectAutoDownloadUrl(text) {
   const s = String(text || '').trim();
@@ -55,17 +55,22 @@ function openAutoDownloadOffer({ url, platform, label, chatId, senderNumber }) {
     items: [{ url, title: label }],
   });
   const isPin = platform === 'pinterest';
+  const isTikTok = platform === 'tiktok';
   return {
     handled: true,
     text: [
       `🔗 *Link ${label} terdeteksi!*`,
       isPin
         ? 'Balas *foto* / *unduh* untuk mengambil media, atau *batal* untuk mengabaikan.'
-        : 'Balas *video* (MP4) atau *mp3* (audio), atau *batal* untuk mengabaikan.',
+        : isTikTok
+          ? 'Balas *video* / *foto* untuk mengunduh media, *mp3* untuk audio, atau *batal* untuk mengabaikan.'
+          : 'Balas *video* (MP4) atau *mp3* (audio), atau *batal* untuk mengabaikan.',
     ].join('\n'),
     buttons: isPin
       ? [{ label: 'Unduh', command: 'unduh' }, { label: 'Batal', command: 'batal' }]
-      : [{ label: 'Video MP4', command: 'video' }, { label: 'Audio MP3', command: 'mp3' }, { label: 'Batal', command: 'batal' }],
+      : isTikTok
+        ? [{ label: 'Video / Foto', command: 'unduh' }, { label: 'Audio MP3', command: 'mp3' }, { label: 'Batal', command: 'batal' }]
+        : [{ label: 'Video MP4', command: 'video' }, { label: 'Audio MP3', command: 'mp3' }, { label: 'Batal', command: 'batal' }],
   };
 }
 
@@ -86,8 +91,8 @@ const COMMAND_PLATFORM_MAP = {
   ytmp3: { platform: 'youtube', mode: 'audio', label: 'YouTube' },
   ytmp4: { platform: 'youtube', mode: 'video', label: 'YouTube' },
   yt: { platform: 'youtube', mode: 'video', label: 'YouTube' },
-  tiktok: { platform: 'tiktok', mode: 'video', label: 'TikTok' },
-  tt: { platform: 'tiktok', mode: 'video', label: 'TikTok' },
+  tiktok: { platform: 'tiktok', mode: 'auto', label: 'TikTok' },
+  tt: { platform: 'tiktok', mode: 'auto', label: 'TikTok' },
   instagram: { platform: 'instagram', mode: 'video', label: 'Instagram' },
   ig: { platform: 'instagram', mode: 'video', label: 'Instagram' },
   facebook: { platform: 'facebook', mode: 'video', label: 'Facebook' },
@@ -102,10 +107,12 @@ const COMMAND_PLATFORM_MAP = {
 };
 
 const KNOWN_URL_HOST_RE =
-  /^(?:www\.|m\.|vt\.|vm\.|music\.)?(?:youtube\.com|youtu\.be|tiktok\.com|instagram\.com|instagr\.am|facebook\.com|fb\.watch|fb\.gg|twitter\.com|x\.com|t\.co|pinterest\.com|pin\.it|mediafire\.com)\/\S+/i;
+  /^(?:www\.|m\.|vt\.|vm\.|t\.|music\.)?(?:youtube\.com|youtu\.be|tiktok\.com|instagram\.com|instagr\.am|facebook\.com|fb\.watch|fb\.gg|twitter\.com|x\.com|t\.co|pinterest\.com|pin\.it|mediafire\.com)\/\S+/i;
 
 function normalizePossibleUrl(input) {
-  const s = String(input || '').trim();
+  const s = String(input || '')
+    .trim()
+    .replace(/^[<("']+|[>)"',]+$/g, '');
   if (!s) return '';
   if (/^https?:\/\//i.test(s)) return s;
   if (KNOWN_URL_HOST_RE.test(s)) return `https://${s}`;
@@ -113,7 +120,23 @@ function normalizePossibleUrl(input) {
 }
 
 function looksLikeUrl(input) {
-  return /^https?:\/\//i.test(normalizePossibleUrl(input));
+  return /^https?:\/\/[^\s/$.?#].\S*$/i.test(normalizePossibleUrl(input));
+}
+
+function extractUrlFromInput(args, text) {
+  const tokens = Array.isArray(args) && args.length > 0 ? args : String(text || '').trim().split(/\s+/);
+  for (const token of tokens) {
+    const candidate = normalizePossibleUrl(token);
+    if (looksLikeUrl(candidate)) return candidate;
+  }
+  const inlineMatch = String(text || '').match(
+    /(?:https?:\/\/|(?:www\.|m\.|vt\.|vm\.|t\.|music\.)?(?:youtube\.com|youtu\.be|tiktok\.com|instagram\.com|instagr\.am|facebook\.com|fb\.watch|fb\.gg|twitter\.com|x\.com|t\.co|pinterest\.com|pin\.it|mediafire\.com)\/)\S+/i
+  );
+  if (inlineMatch) {
+    const candidate = normalizePossibleUrl(inlineMatch[0]);
+    if (looksLikeUrl(candidate)) return candidate;
+  }
+  return '';
 }
 
 function buildNumberedSearchText(platformLabel, query, items, page = 1) {
@@ -171,7 +194,9 @@ function mapPinterestItems(pins) {
 function mapTikTokItems(videos) {
   return videos.map((v) => ({
     ...v,
-    subtitle: `@${v.author} · ${v.duration ? `${v.duration}s` : 'video'}${v.views ? ` · ${v.views.toLocaleString('id-ID')} views` : ''}`,
+    subtitle: `@${v.author} · ${
+      v.isPhoto ? `Foto (${v.images?.length || 1} slide)` : v.duration ? `${v.duration}s` : 'video'
+    }${v.views ? ` · ${v.views.toLocaleString('id-ID')} views` : ''}`,
     imageUrl: v.coverUrl,
   }));
 }
@@ -263,8 +288,8 @@ async function handleSessionReply({ text, chatId, senderNumber, role }) {
       return { handled: true, text: 'Auto-download dibatalkan.' };
     }
     let mode = null;
-    if (['video', 'mp4', 'vid', 'unduh', 'download', 'foto', 'gambar', 'ya', 'yes', '1'].includes(lower)) {
-      mode = session.targetPlatform === 'pinterest' ? 'auto' : 'video';
+    if (['video', 'mp4', 'vid', 'unduh', 'download', 'foto', 'gambar', 'slide', 'ya', 'yes', '1'].includes(lower)) {
+      mode = session.targetPlatform === 'pinterest' || session.targetPlatform === 'tiktok' ? 'auto' : 'video';
     } else if (['mp3', 'audio', 'lagu', 'musik', 'sound', '2'].includes(lower)) {
       mode = 'audio';
     }
@@ -285,6 +310,8 @@ async function handleSessionReply({ text, chatId, senderNumber, role }) {
       type: result.type,
       sizeBytes: result.sizeBytes,
       provider: result.provider,
+      slideCount: result.slideCount,
+      totalSlides: result.totalSlides,
     });
     return {
       handled: true,
@@ -297,6 +324,7 @@ async function handleSessionReply({ text, chatId, senderNumber, role }) {
         caption,
         ...(result.type === 'audio' ? { ptt: false } : {}),
       },
+      ...(Array.isArray(result.extraMedia) && result.extraMedia.length > 0 ? { extraMedia: result.extraMedia } : {}),
       data: { platform: result.platform, autoDownload: true, mode },
     };
   }
@@ -536,14 +564,14 @@ async function handleSessionReply({ text, chatId, senderNumber, role }) {
   }
 
   if (session.platform === 'tiktok') {
-    // Prefer direct playUrl from search result, fallback to full downloader pipeline using video URL
-    if (chosen.playUrl) {
+    // Prefer direct playUrl for non-photo videos from search result, otherwise route through full downloader pipeline
+    if (chosen.playUrl && !chosen.isPhoto) {
       try {
         const dl = await fetchBuffer(chosen.playUrl, {
           timeoutMs: runtime.timeoutMs,
           maxBytes: runtime.maxBytes,
         });
-        if (!dl.contentType.includes('text/html') && dl.buffer.length > 1000) {
+        if (!dl.contentType.includes('text/html') && !dl.contentType.startsWith('audio/') && dl.buffer.length > 1000) {
           const caption = formatSuccess({
             platform: 'tiktok',
             title: chosen.title,
@@ -575,7 +603,7 @@ async function handleSessionReply({ text, chatId, senderNumber, role }) {
       const result = await processDownload({
         url: chosen.url,
         expectedPlatform: 'tiktok',
-        mode: 'video',
+        mode: 'auto',
         senderNumber,
         role,
       });
@@ -587,6 +615,8 @@ async function handleSessionReply({ text, chatId, senderNumber, role }) {
         type: result.type,
         sizeBytes: result.sizeBytes,
         provider: result.provider,
+        slideCount: result.slideCount,
+        totalSlides: result.totalSlides,
       });
       return {
         handled: true,
@@ -598,11 +628,12 @@ async function handleSessionReply({ text, chatId, senderNumber, role }) {
           fileName: result.fileName,
           caption,
         },
+        ...(Array.isArray(result.extraMedia) && result.extraMedia.length > 0 ? { extraMedia: result.extraMedia } : {}),
         data: { platform: 'tiktok', index: parsed.index + 1, title: chosen.title },
       };
     }
 
-    throw new Error('Video TikTok pilihan tidak lagi tersedia. Silakan pilih nomor lain.');
+    throw new Error('Media TikTok pilihan tidak lagi tersedia. Silakan pilih nomor lain.');
   }
 
   return { handled: false };
@@ -634,7 +665,7 @@ module.exports = {
     lirik: '`.lirik <judul lagu>`',
     ytmp3: '`.ytmp3 <url_youtube>`',
     ytmp4: '`.ytmp4 <url_youtube>`',
-    tiktok: '`.tiktok <url_tiktok atau kata kunci pencarian>`',
+    tiktok: '`.tiktok <url_tiktok_video_atau_foto | kata kunci>`',
     ttsearch: '`.ttsearch <kata kunci>`',
     instagram: '`.instagram <url_instagram>`',
     facebook: '`.facebook <url_facebook>`',
@@ -649,7 +680,8 @@ module.exports = {
   openAutoDownloadOffer,
   async execute(ctx) {
     const { command, args, text, prefix, senderNumber, chatId, role } = ctx;
-    const rawFirst = normalizePossibleUrl(args[0] || text || '');
+    const rawFirst = extractUrlFromInput(args, text) || normalizePossibleUrl(args[0] || text || '');
+    const hasExtractedUrl = looksLikeUrl(rawFirst);
 
     // 0. .lirik / .lyrics <judul lagu>
     if (command === 'lirik' || command === 'lyrics' || command === 'lyric') {
@@ -674,7 +706,7 @@ module.exports = {
       }
 
       // Support direct URL passed to .play <url>
-      if (looksLikeUrl(rawFirst)) {
+      if (hasExtractedUrl) {
         try {
           const result = await processDownload({
             url: rawFirst,
@@ -829,7 +861,7 @@ module.exports = {
     }
 
     // 2. .pin / .pinterest <keyword> — numbered contact-sheet search (1..10) + "lainnya" pagination
-    if ((command === 'pinterest' || command === 'pin') && text && !looksLikeUrl(rawFirst)) {
+    if ((command === 'pinterest' || command === 'pin') && text && !hasExtractedUrl) {
       try {
         const res = await pinterestAdapter.searchMore(text, { limit: 10 });
         if (!res.items || res.items.length === 0) {
@@ -857,7 +889,7 @@ module.exports = {
     if (
       command === 'ttsearch' ||
       command === 'tiktoksearch' ||
-      ((command === 'tiktok' || command === 'tt') && text && !looksLikeUrl(rawFirst))
+      ((command === 'tiktok' || command === 'tt') && text && !hasExtractedUrl)
     ) {
       if (!text) {
         return formatError('tiktok', `Masukkan kata kunci pencarian.\nContoh: \`${prefix}ttsearch kucing lucu\``, {
@@ -887,7 +919,7 @@ module.exports = {
       }
     }
 
-    // 4. Platform URL commands
+    // 4. Platform URL commands (supports both video and photo/slide URLs directly for TikTok/Pinterest)
     const spec = COMMAND_PLATFORM_MAP[command];
     if (!spec) return null;
 
@@ -896,16 +928,22 @@ module.exports = {
         spec.platform === 'pinterest'
           ? `Sertakan URL pin atau kata kunci.\nContoh: \`${prefix}pin kucing aesthetic\``
           : spec.platform === 'tiktok'
-            ? `Sertakan URL TikTok atau kata kunci.\nContoh: \`${prefix}tiktok kucing lucu\``
+            ? `Sertakan URL TikTok (video/foto) atau kata kunci.\nContoh:\n• \`${prefix}tiktok https://vt.tiktok.com/...\`\n• \`${prefix}tiktok kucing lucu\``
             : `Sertakan URL ${spec.label}.\nContoh: \`${prefix}${command} <url>\``;
       return formatError(spec.platform, hint, { showManualRefs: false });
     }
+
+    const wantAudio =
+      spec.platform === 'tiktok' &&
+      Array.isArray(args) &&
+      args.some((a) => ['mp3', 'audio'].includes(String(a || '').toLowerCase()));
+    const downloadMode = wantAudio ? 'audio' : spec.mode;
 
     try {
       const result = await processDownload({
         url: rawFirst,
         expectedPlatform: spec.platform,
-        mode: spec.mode,
+        mode: downloadMode,
         senderNumber,
         role,
       });
@@ -917,6 +955,8 @@ module.exports = {
         type: result.type,
         sizeBytes: result.sizeBytes,
         provider: result.provider,
+        slideCount: result.slideCount,
+        totalSlides: result.totalSlides,
       });
       return {
         text: caption,
@@ -926,7 +966,9 @@ module.exports = {
           mimeType: result.mimeType,
           fileName: result.fileName,
           caption,
+          ...(result.type === 'audio' ? { ptt: false } : {}),
         },
+        ...(Array.isArray(result.extraMedia) && result.extraMedia.length > 0 ? { extraMedia: result.extraMedia } : {}),
         silentTextOnLive: result.type === 'audio',
       };
     } catch (err) {

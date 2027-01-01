@@ -11,12 +11,8 @@
 const sessionHub = require('../../system/sessionHub');
 const { renderSignatureCard } = require('../../lib/signatureRenderer');
 const { section } = require('../../lib/formatter');
+const { resolvePublicBaseUrl } = require('../../lib/helpers');
 const { searchTracks } = require('./music');
-
-function resolvePublicBaseUrl() {
-  const raw = String(process.env.APP_URL || process.env.SHARED_APP_URL || '').trim().replace(/\/+$/, '');
-  return raw || 'http://localhost:3000';
-}
 
 function getLatestOpenListeningRoom(chatId) {
   return sessionHub.listSessions({ status: 'open', limit: 30 })

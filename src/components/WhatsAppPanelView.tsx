@@ -38,20 +38,30 @@ function formatUptime(sec: number): string {
 interface WhatsAppPanelViewProps {
   ownerNumber?: string;
   ownerName?: string;
+  configuredPairingNumber?: string;
 }
 
 export function WhatsAppPanelView({
   ownerNumber = '6285800650661',
   ownerName = 'Handi',
+  configuredPairingNumber = '',
 }: WhatsAppPanelViewProps) {
+  const customPairing = configuredPairingNumber.trim();
+  const effectiveTargetNumber = customPairing || ownerNumber;
+  const isUsingCustomNumber = Boolean(customPairing && customPairing !== ownerNumber);
+
   const [wa, setWa] = useState<WhatsAppStatus | null>(null);
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [method, setMethod] = useState<'qr' | 'pairing'>('pairing');
-  const [pairingInput, setPairingInput] = useState(ownerNumber);
+  const [pairingInput, setPairingInput] = useState(effectiveTargetNumber);
   const [showOwnerQuickConnect, setShowOwnerQuickConnect] = useState(true);
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
+
+  useEffect(() => {
+    setPairingInput(effectiveTargetNumber);
+  }, [effectiveTargetNumber]);
 
   const fetchStatus = useCallback(async () => {
     try {
@@ -100,8 +110,8 @@ export function WhatsAppPanelView({
 
   const handleConnectWithOwner = async () => {
     setMethod('pairing');
-    setPairingInput(ownerNumber);
-    await handleStart('pairing', ownerNumber);
+    setPairingInput(effectiveTargetNumber);
+    await handleStart('pairing', effectiveTargetNumber);
   };
 
   const handleStop = async () => {
@@ -121,10 +131,25 @@ export function WhatsAppPanelView({
     setErrorMsg(null);
     setBusy(true);
     try {
-      const res = await adminFetch('/api/whatsapp/reset', { method: 'POST' });
+      const targetNum = pairingInput.trim() || effectiveTargetNumber;
+      const res = await adminFetch('/api/whatsapp/reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          recreate: true,
+          method,
+          pairingNumber: method === 'pairing' ? targetNum : undefined,
+        }),
+      });
       const json = await res.json();
+      if (!res.ok) {
+        setErrorMsg(json.error || 'Gagal membuat ulang sesi WhatsApp.');
+        return;
+      }
       if (json.whatsapp) setWa(json.whatsapp);
       if (Array.isArray(json.logs)) setLogs(json.logs);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Gagal menghubungi server.');
     } finally {
       setBusy(false);
     }
@@ -217,15 +242,18 @@ export function WhatsAppPanelView({
             </div>
           )}
 
-          {/* One-click Connect with Owner Number */}
+          {/* One-click Connect with Configured Number (defaults to Owner unless overridden in Admin > Settings) */}
           {wa?.status !== 'open' && !wa?.pairingCode && showOwnerQuickConnect && (
             <div className="p-4 rounded-xl border border-[#0F766E]/25 dark:border-[#2DD4BF]/30 bg-[#F3FAF8] dark:bg-[#14B8A6]/10 flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                  Connect with Owner Number?
+                  {isUsingCustomNumber
+                    ? 'Hubungkan ke Nomor Panel (Admin > Settings)'
+                    : 'Hubungkan Otomatis ke Nomor Owner'}
                 </p>
                 <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
-                  {ownerName} · <span className="font-mono tabular-nums">{ownerNumber}</span>
+                  {isUsingCustomNumber ? 'Diatur di Admin > Settings' : `${ownerName} (Default Owner)`} ·{' '}
+                  <span className="font-mono tabular-nums">{effectiveTargetNumber}</span>
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -233,7 +261,7 @@ export function WhatsAppPanelView({
                   type="button"
                   disabled={busy || isRunning}
                   onClick={handleConnectWithOwner}
-                  title={isRunning ? 'Bot sedang berjalan/menghubungkan — hentikan dulu jika ingin memulai ulang' : 'Hubungkan langsung dengan nomor owner'}
+                  title={isRunning ? 'Bot sedang berjalan/menghubungkan — hentikan dulu jika ingin memulai ulang' : 'Hubungkan langsung dengan nomor panel aktif'}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#0F766E] text-white hover:bg-[#0D5E58] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 >
                   <span aria-hidden="true">👍</span>
@@ -329,19 +357,24 @@ export function WhatsAppPanelView({
                     type="text"
                     value={pairingInput}
                     onChange={(e) => setPairingInput(e.target.value)}
-                    placeholder="6285800650661"
+                    placeholder={effectiveTargetNumber}
                     className="flex-1 px-3 py-2 text-sm font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:outline-none focus:border-[#0F766E]"
                   />
                   <button
                     type="button"
                     disabled={busy || isRunning || !pairingInput.trim()}
                     onClick={() => handleStart('pairing')}
-                    title={isRunning ? 'Koneksi sedang berjalan — klik Hentikan Bot jika ingin meminta kode baru' : 'Minta kode pairing 8 digit'}
+                    title={isRunning ? 'Koneksi sedang berjalan — klik Buat Ulang Sesi jika ingin meminta kode baru' : 'Minta kode pairing 8 digit'}
                     className="px-4 py-2 text-xs font-medium rounded-lg bg-[#0F766E] text-white hover:bg-[#0D5E58] disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     Minta Kode
                   </button>
                 </div>
+                <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  {isUsingCustomNumber
+                    ? `Sumber default: Admin > Settings (${effectiveTargetNumber}).`
+                    : `Otomatis ke nomor Owner (${ownerNumber}) kecuali diganti di Admin > Settings.`}
+                </p>
               </div>
 
               {wa?.pairingCode ? (
@@ -383,13 +416,13 @@ export function WhatsAppPanelView({
               </button>
               <button
                 type="button"
-                disabled={busy || (!isRunning && !wa?.hasSavedSession)}
+                disabled={busy}
                 onClick={handleReset}
-                title={!isRunning && !wa?.hasSavedSession ? 'Belum ada sesi aktif atau tersimpan untuk direset' : 'Reset sesi WhatsApp tersimpan'}
+                title="Hapus sesi lama dan langsung buat ulang sesi WhatsApp baru"
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                Reset Sesi
+                Buat Ulang Sesi
               </button>
             </div>
 

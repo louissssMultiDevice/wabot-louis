@@ -11,14 +11,8 @@
 
 const sessionHub = require('../../system/sessionHub');
 const { renderSignatureCard } = require('../../lib/signatureRenderer');
-const { parsePipeArgs } = require('../../lib/helpers');
+const { parsePipeArgs, resolvePublicBaseUrl } = require('../../lib/helpers');
 const { section } = require('../../lib/formatter');
-
-function resolvePublicBaseUrl() {
-  const raw = String(process.env.APP_URL || process.env.SHARED_APP_URL || '').trim().replace(/\/+$/, '');
-  if (raw) return raw;
-  return 'http://localhost:3000';
-}
 
 function normalizeSessionType(raw) {
   const t = String(raw || '').toLowerCase().trim();
@@ -33,6 +27,7 @@ function normalizeSessionType(raw) {
   if (['poker', 'holdem', 'texas'].includes(t)) return { type: 'game', gameType: 'poker' };
   if (['sidang', 'court', 'pengadilan', 'vonis'].includes(t)) return { type: 'sidang', gameType: '' };
   if (['dengerbareng', 'listening', 'nobar', 'party', 'music', 'musik', 'radio'].includes(t)) return { type: 'listening', gameType: '' };
+  if (['tarot', 'ramalan', 'peramal', 'kartu'].includes(t)) return { type: 'tarot', gameType: '' };
   if (['game', 'main'].includes(t)) return { type: 'game', gameType: 'catur' };
   return null;
 }
@@ -44,6 +39,7 @@ const TYPE_LABEL = {
   game: 'Multiplayer Game Live',
   sidang: 'Sidang Grup Interaktif',
   listening: 'Denger Bareng Live',
+  tarot: 'Neara Tarot Interaktif',
 };
 
 const GAME_LABEL = {
@@ -127,6 +123,9 @@ module.exports = {
         parsed = subGame;
         titleArgs = args.slice(2);
       }
+    }
+    if (parsed && parsed.type === 'tarot') {
+      return `Tarot sekarang langsung kirim Canvas & Voice Note Peramal di chat tanpa perlu web! Ketik *${prefix}tarot ${titleArgs.join(' ').trim() || 'cinta'}*`;
     }
     if (!parsed) {
       return section(

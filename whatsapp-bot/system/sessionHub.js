@@ -12,11 +12,12 @@ const crypto = require('crypto');
 const EventEmitter = require('events');
 const db = require('../database/db');
 const gameEngine = require('./gameSessionEngine');
+const tarotDeck = require('../lib/tarotDeck');
 
 const sessionEvents = new EventEmitter();
 sessionEvents.setMaxListeners(100);
 
-const VALID_TYPES = new Set(['splitbill', 'bracket', 'collab', 'game', 'sidang', 'listening']);
+const VALID_TYPES = new Set(['splitbill', 'bracket', 'collab', 'game', 'sidang', 'listening', 'tarot']);
 
 function makeSessionId() {
   return `NRA-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
@@ -82,6 +83,16 @@ function buildDefaultState(type, opts = {}) {
       reactions: [],
       listeners: {},
       history: [],
+    };
+  }
+  if (type === 'tarot') {
+    return {
+      topic: tarotDeck.normalizeTopic(opts.topic || 'umum'),
+      question: String(opts.question || '').trim().slice(0, 180),
+      seekerName: String(opts.seekerName || opts.hostName || 'Sahabat Neara').slice(0, 50),
+      shuffledIds: tarotDeck.createShuffledDeckIds(),
+      picked: [],
+      reading: null,
     };
   }
   return {
@@ -448,6 +459,67 @@ function applyAction(id, action, payload = {}, actor = 'Tamu', actorId = '') {
     } else {
       throw new Error(`Aksi "${action}" tidak valid untuk sesi denger bareng.`);
     }
+  } else if (session.type === 'tarot') {
+    if (!Array.isArray(state.shuffledIds) || state.shuffledIds.length !== 22) {
+      state.shuffledIds = tarotDeck.createShuffledDeckIds();
+    }
+    if (!Array.isArray(state.picked)) state.picked = [];
+
+    if (action === 'set_topic') {
+      state.topic = tarotDeck.normalizeTopic(payload.topic || state.topic);
+      if (typeof payload.question === 'string') {
+        state.question = payload.question.trim().slice(0, 180);
+      }
+      if (payload.resetCards) {
+        state.shuffledIds = tarotDeck.createShuffledDeckIds();
+        state.picked = [];
+        state.reading = null;
+      }
+    } else if (action === 'pick_card') {
+      if (state.picked.length >= 3) {
+        throw new Error('Sudah 3 kartu ditarik. Klik Acak Ulang untuk sesi baru.');
+      }
+      const deckIndex = Number(payload.deckIndex);
+      if (!Number.isInteger(deckIndex) || deckIndex < 0 || deckIndex >= state.shuffledIds.length) {
+        throw new Error('Posisi kartu tidak valid.');
+      }
+      const cardId = state.shuffledIds[deckIndex];
+      if (state.picked.some((p) => Number(p.id) === cardId)) {
+        throw new Error('Kartu ini sudah ditarik.');
+      }
+      const position = tarotDeck.SPREAD_POSITIONS[state.picked.length] || 'Masa Depan';
+      const reversed = Math.random() < 0.32;
+      const enriched = tarotDeck.enrichPickedCard({
+        id: cardId,
+        position,
+        reversed,
+        pickedBy: safeActor,
+      });
+      state.picked.push({
+        id: enriched.id,
+        deckIndex,
+        roman: enriched.roman,
+        name: enriched.name,
+        idName: enriched.idName,
+        keyword: enriched.keyword,
+        symbol: enriched.symbol,
+        position,
+        reversed,
+        orientationLabel: enriched.orientationLabel,
+        meaning: enriched.meaning,
+        pickedBy: safeActor,
+      });
+    } else if (action === 'save_reading') {
+      if (payload.reading && typeof payload.reading === 'object') {
+        state.reading = payload.reading;
+      }
+    } else if (action === 'reset_spread') {
+      state.shuffledIds = tarotDeck.createShuffledDeckIds();
+      state.picked = [];
+      state.reading = null;
+    } else {
+      throw new Error(`Aksi "${action}" tidak valid untuk sesi tarot.`);
+    }
   } else {
     // collab board
     if (action === 'add_note') {
@@ -590,6 +662,19 @@ function formatSessionSummaryText(session) {
       `ID Room: \`${session.id}\` · Pendengar aktif: *${listeners}*`,
       `Now Playing: *${nowTitle}*`,
       `Antrean: *${(st.queue || []).length}* lagu`,
+    ].join('\n');
+  }
+  if (session.type === 'tarot') {
+    const st = session.state || {};
+    const topicLabel = tarotDeck.TOPIC_LABELS[st.topic] || 'Perjalanan Hidup';
+    const picked = Array.isArray(st.picked) ? st.picked : [];
+    const cardLines = picked.map((c, i) => `${i + 1}. *${c.position}*: ${c.roman} ${c.name} (${c.reversed ? 'Terbalik' : 'Tegak'})`);
+    return [
+      `◈ *NEARA TAROT · ${topicLabel.toUpperCase()}*`,
+      `ID Sesi: \`${session.id}\` · Penanya: *${st.seekerName || session.createdBy}*`,
+      ...(st.question ? [`Pertanyaan: _"${st.question}"_`] : []),
+      ...(cardLines.length > 0 ? ['', ...cardLines] : ['', '_Belum menarik kartu._']),
+      ...(st.reading?.advice ? ['', `✨ *Saran*: ${st.reading.advice}`] : []),
     ].join('\n');
   }
   const { items = [] } = session.state || {};

@@ -15,11 +15,13 @@ import {
   Gamepad2,
   Gavel,
   Music2,
+  Sparkles,
 } from 'lucide-react';
 import type { WebSessionRecord } from '../types';
 import { GameSessionView } from './GameSessionView';
 import { SidangSessionView } from './SidangSessionView';
 import { ListeningPartyView } from './ListeningPartyView';
+import { TarotSessionView } from './TarotSessionView';
 
 interface LiveSessionPageProps {
   sessionId: string;
@@ -57,6 +59,7 @@ export function LiveSessionPage({ sessionId, onExit }: LiveSessionPageProps) {
   const [notice, setNotice] = useState<string | null>(null);
   const [syncingWa, setSyncingWa] = useState(false);
   const [deliveringVerdict, setDeliveringVerdict] = useState(false);
+  const [tarotReadingLoading, setTarotReadingLoading] = useState(false);
 
   // Split bill form
   const [newParticipant, setNewParticipant] = useState('');
@@ -204,6 +207,23 @@ export function LiveSessionPage({ sessionId, onExit }: LiveSessionPageProps) {
     }
   };
 
+  const handleGenerateTarotReading = async () => {
+    setTarotReadingLoading(true);
+    try {
+      const res = await fetch(`/api/sessions/${encodeURIComponent(sessionId)}/tarot-read`, {
+        method: 'POST',
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Gagal menyusun ramalan tarot.');
+      if (json.session) setSession(json.session);
+      if (json.summaryText) setSummaryText(json.summaryText);
+    } catch (err) {
+      flash(err instanceof Error ? err.message : 'Gagal membaca kartu tarot.');
+    } finally {
+      setTarotReadingLoading(false);
+    }
+  };
+
   const splitCalc = useMemo(() => {
     if (!session || session.type !== 'splitbill') return null;
     const participants: string[] = Array.isArray(session.state?.participants) ? session.state.participants : [];
@@ -335,6 +355,7 @@ export function LiveSessionPage({ sessionId, onExit }: LiveSessionPageProps) {
             {session.type === 'game' && <Gamepad2 className="w-4 h-4 text-[#2DD4BF]" />}
             {session.type === 'sidang' && <Gavel className="w-4 h-4 text-amber-400" />}
             {session.type === 'listening' && <Music2 className="w-4 h-4 text-[#2DD4BF]" />}
+            {session.type === 'tarot' && <Sparkles className="w-4 h-4 text-[#D4AF37]" />}
             <span>
               Mode:{' '}
               <strong className="text-slate-100 uppercase tracking-wide">
@@ -381,6 +402,17 @@ export function LiveSessionPage({ sessionId, onExit }: LiveSessionPageProps) {
             session={session}
             isClosed={isClosed}
             onAction={sendAction}
+          />
+        )}
+
+        {/* NEARA TAROT INTERACTIVE VIEW */}
+        {session.type === 'tarot' && (
+          <TarotSessionView
+            session={session}
+            isClosed={isClosed}
+            onAction={sendAction}
+            onGenerateReading={handleGenerateTarotReading}
+            readingLoading={tarotReadingLoading}
           />
         )}
 

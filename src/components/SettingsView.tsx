@@ -97,6 +97,7 @@ export function SettingsView({
   const activeFaqCount = faqRules.filter((r) => r.enabled !== false).length;
 
   const [customPrefix, setCustomPrefix] = useState(botSettings.prefix || '.');
+  const [pairingNumberInput, setPairingNumberInput] = useState(botSettings.pairingNumber || '');
   const [packname, setPackname] = useState(botSettings.stickerPackname || 'Sticker By');
   const [author, setAuthor] = useState(botSettings.stickerAuthor || 'Neara Bot');
   const [welcomeMsg, setWelcomeMsg] = useState(botSettings.welcomeMessage || '');
@@ -121,6 +122,10 @@ export function SettingsView({
   useEffect(() => {
     setCustomPrefix(botSettings.prefix || '.');
   }, [botSettings.prefix]);
+
+  useEffect(() => {
+    setPairingNumberInput(botSettings.pairingNumber || '');
+  }, [botSettings.pairingNumber]);
 
   useEffect(() => {
     setPackname(botSettings.stickerPackname || 'Sticker By');
@@ -153,6 +158,16 @@ export function SettingsView({
     setSaving(true);
     try {
       await onUpdateSettings({ prefix: cleaned });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSavePairingNumber = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await onUpdateSettings({ pairingNumber: pairingNumberInput.trim() });
     } finally {
       setSaving(false);
     }
@@ -438,6 +453,64 @@ export function SettingsView({
                 <button
                   type="submit"
                   disabled={saving || !customPrefix.trim()}
+                  className="px-3.5 py-1.5 text-xs font-medium bg-[#0F766E] text-white rounded-lg hover:bg-[#0D5E58] disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                >
+                  Simpan
+                </button>
+              </div>
+            </form>
+
+            {/* Panel Pairing Number */}
+            <form
+              onSubmit={handleSavePairingNumber}
+              className="flex flex-col gap-3 pb-4 border-b border-slate-100 dark:border-slate-800"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                    Nomor Pairing Panel WhatsApp
+                  </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Otomatis memakai nomor Owner (<span className="font-mono">{state.identity.owner.number}</span>)
+                    jika dikosongkan.
+                  </p>
+                </div>
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                  {botSettings.pairingNumber?.trim()
+                    ? `Kustom: ${botSettings.pairingNumber.trim()}`
+                    : `Otomatis Owner: ${state.identity.owner.number}`}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="tel"
+                  value={pairingNumberInput}
+                  onChange={(e) => setPairingNumberInput(e.target.value)}
+                  placeholder={`${state.identity.owner.number} (Otomatis Owner)`}
+                  className="flex-1 min-w-[200px] px-3 py-1.5 text-xs font-mono bg-white dark:bg-[#0B1114] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg focus:outline-none focus:border-[#0F766E]"
+                  aria-label="Nomor pairing panel WhatsApp"
+                />
+                {botSettings.pairingNumber?.trim() && (
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={async () => {
+                      setPairingNumberInput('');
+                      setSaving(true);
+                      try {
+                        await onUpdateSettings({ pairingNumber: '' });
+                      } finally {
+                        setSaving(false);
+                      }
+                    }}
+                    className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                  >
+                    Pakai Owner
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  disabled={saving}
                   className="px-3.5 py-1.5 text-xs font-medium bg-[#0F766E] text-white rounded-lg hover:bg-[#0D5E58] disabled:opacity-50 cursor-pointer whitespace-nowrap"
                 >
                   Simpan

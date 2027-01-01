@@ -202,6 +202,7 @@ export interface BotState {
     handleSelfMessages?: boolean;
     stickerPackname?: string;
     stickerAuthor?: string;
+    pairingNumber?: string;
     welcomeMessage: string;
     ai?: AiSettings;
     disabledPlugins: string[];
@@ -386,7 +387,7 @@ export interface MemoryRecord {
 
 export interface WebSessionRecord {
   id: string;
-  type: 'splitbill' | 'bracket' | 'collab' | 'game' | 'sidang' | 'listening';
+  type: 'splitbill' | 'bracket' | 'collab' | 'game' | 'sidang' | 'listening' | 'tarot';
   gameType?: string;
   title: string;
   chatId: string;

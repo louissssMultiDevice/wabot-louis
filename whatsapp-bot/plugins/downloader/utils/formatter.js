@@ -24,10 +24,16 @@ function detectFormatLabel(mimeType, fileName, fallbackType) {
   return 'FILE';
 }
 
-function formatSuccess({ platform, title, mimeType, fileName, type, sizeBytes, provider }) {
+function formatSuccess({ platform, title, mimeType, fileName, type, sizeBytes, provider, slideCount = 0, totalSlides = 0 }) {
   const label = PLATFORM_LABELS[platform] || platform || 'Media';
   const cleanTitle = String(title || 'Media Publik').trim().slice(0, 120);
-  const format = detectFormatLabel(mimeType, fileName, type);
+  const baseFormat = detectFormatLabel(mimeType, fileName, type);
+  const format =
+    slideCount > 1
+      ? totalSlides > slideCount
+        ? `${baseFormat} (${slideCount} dari ${totalSlides} Foto)`
+        : `${baseFormat} (${slideCount} Foto)`
+      : baseFormat;
   const lines = [
     '「 NEARA DOWNLOADER 」',
     `Platform : ${label}`,
