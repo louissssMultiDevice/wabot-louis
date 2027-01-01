@@ -1,0 +1,32 @@
+{
+  "prefix": ".",
+  "mode": "public",
+  "autoRead": false,
+  "autoReplyFaq": false,
+  "antiSpam": true,
+  "handleSelfMessages": true,
+  "stickerPackname": "Sticker By",
+  "stickerAuthor": "Neara Bot",
+  "welcomeMessage": "Selamat datang  *{user}* di *{group}*! Ketik `.menu` untuk melihat layanan Neara Bot.",
+  "ai": {
+    "enabled": true,
+    "displayName": "Neara",
+    "model": "gemini-helium",
+    "thinkingLevel": "low",
+    "personaPreset": "friendly",
+    "systemInstruction": "Kamu adalah Neara (Neara Bot — Dekat Meski Jauh), asisten WhatsApp ramah berbahasa Indonesia yang ringkas, jelas, dan membantu. Gunakan format WhatsApp yang rapi (*tebal* seperlunya) tanpa markdown berlebihan.",
+    "totalRequests": 1,
+    "lastUsedAt": "2026-12-29T04:45:14.697Z",
+    "lastModel": "gemini-helium",
+    "lastLatencyMs": 37921,
+    "lastStatus": "ok",
+    "updatedAt": null
+  },
+  "disabledPlugins": [],
+  "bannedNumbers": [],
+  "stats": {
+    "totalCommands": 299,
+    "startedAt": "2026-12-29T01:00:00.000Z"
+  },
+  "boothWebUrl": ""
+}

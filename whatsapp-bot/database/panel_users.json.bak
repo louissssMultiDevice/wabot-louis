@@ -1,0 +1,47 @@
+[
+  {
+    "idUser": "ADM-HANDI",
+    "idAdmin": "Handi",
+    "username": "handi",
+    "email": "nearahost@gmail.com",
+    "name": "Handi",
+    "passwordHash": "scrypt$d2b3a6f43423eedbaed405b46494e972$9a69a3f2e5088cc9b3ef21625ad524b3ac9dd474927e99321d7c8a018a85ae2df5ed557eedd0f051845ad0914ece75a4610aae80f74d4056182be68365db2f4f",
+    "role": "admin",
+    "status": "active",
+    "usesDefaultPassword": true,
+    "notes": "Admin Panel Resmi Neara Hosting",
+    "createdBy": "SYSTEM",
+    "createdAt": "2026-12-29T20:04:45.986Z",
+    "updatedAt": "2026-12-29T20:04:45.986Z"
+  },
+  {
+    "idUser": "ADM-NDII",
+    "idAdmin": "Ndii",
+    "username": "ndii",
+    "email": "ndiicloud0@gmail.com",
+    "name": "Ndii",
+    "passwordHash": "scrypt$a84ece55fbb5486480fbcb93920c7b82$363e4e936c87da59524637c1cdd06b074b65b2d8e3c6ac317b25f5ea8266c1594c590552975ef7b9f8a38a799b4e53ba5a8d5810279e94bde2ede21f53255b70",
+    "role": "admin",
+    "status": "active",
+    "usesDefaultPassword": true,
+    "notes": "Admin Panel Resmi Neara Hosting",
+    "createdBy": "SYSTEM",
+    "createdAt": "2026-12-29T20:04:46.068Z",
+    "updatedAt": "2026-12-29T20:04:46.068Z"
+  },
+  {
+    "idUser": "NH01",
+    "idAdmin": null,
+    "username": "test",
+    "email": "test@panel.neara.local",
+    "name": "test",
+    "passwordHash": "scrypt$44db2bd4746dd1f9cc90c206bc87e172$73051e3c4f2bbc1330c49a05c3293448862fed12fd7c4fdfdb74aea747326b02786b3b27907fd1370930614cdbdc87de0e47539d5ced369a8a70269e15f832e8",
+    "role": "user",
+    "status": "active",
+    "usesDefaultPassword": false,
+    "notes": "Dibuat via WhatsApp Bot oleh Handi",
+    "createdBy": "Handi",
+    "createdAt": "2026-12-30T05:04:46.444Z",
+    "updatedAt": "2026-12-30T05:04:46.444Z"
+  }
+]

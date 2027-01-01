@@ -1,0 +1,197 @@
+[
+  {
+    "groupId": "120363000000000099@g.us",
+    "totalMessages": 32,
+    "totalCommands": 15,
+    "members": {
+      "628111": {
+        "name": "Andi",
+        "messages": 12,
+        "commands": 6,
+        "lastSeen": "2026-12-31T05:03:49.184Z"
+      },
+      "628222": {
+        "name": "Budi",
+        "messages": 4,
+        "commands": 0,
+        "lastSeen": "2026-12-31T05:03:20.730Z"
+      },
+      "628333": {
+        "name": "Citra",
+        "messages": 2,
+        "commands": 2,
+        "lastSeen": "2026-12-31T05:03:25.265Z"
+      },
+      "628444": {
+        "name": "Dina",
+        "messages": 2,
+        "commands": 2,
+        "lastSeen": "2026-12-31T05:03:25.271Z"
+      },
+      "628666": {
+        "name": "Eka",
+        "messages": 2,
+        "commands": 2,
+        "lastSeen": "2026-12-31T05:04:17.520Z"
+      },
+      "628999": {
+        "name": "Penyusup",
+        "messages": 6,
+        "commands": 0,
+        "lastSeen": "2026-12-31T05:03:20.546Z"
+      },
+      "6287700001111": {
+        "name": "Pengirim Rahasia Uji",
+        "messages": 3,
+        "commands": 3,
+        "lastSeen": "2026-12-29T16:58:59.097Z"
+      },
+      "6287700002222": {
+        "name": "Penerima Rahasia Uji",
+        "messages": 1,
+        "commands": 0,
+        "lastSeen": "2026-12-29T16:43:28.754Z"
+      }
+    },
+    "createdAt": "2026-12-29T16:43:27.984Z",
+    "lastActivityAt": "2026-12-31T05:04:17.520Z"
+  },
+  {
+    "groupId": "120363301366473804@g.us",
+    "totalMessages": 4,
+    "totalCommands": 0,
+    "members": {
+      "6289507182372": {
+        "name": "qhaa",
+        "messages": 1,
+        "commands": 0,
+        "lastSeen": "2026-12-31T04:56:25.714Z"
+      },
+      "6289602913933": {
+        "name": "kyy.",
+        "messages": 2,
+        "commands": 0,
+        "lastSeen": "2026-12-31T04:56:26.104Z"
+      },
+      "6285654180581": {
+        "name": "kamil_178",
+        "messages": 1,
+        "commands": 0,
+        "lastSeen": "2026-12-31T04:56:26.109Z"
+      }
+    },
+    "createdAt": "2026-12-31T04:56:25.714Z",
+    "lastActivityAt": "2026-12-31T04:56:26.109Z"
+  },
+  {
+    "groupId": "120363000999888@g.us",
+    "totalMessages": 17,
+    "totalCommands": 10,
+    "members": {
+      "628555000111": {
+        "name": "Budi",
+        "messages": 15,
+        "commands": 10,
+        "lastSeen": "2026-12-31T08:55:32.383Z"
+      },
+      "628555000222": {
+        "name": "Siti",
+        "messages": 1,
+        "commands": 0,
+        "lastSeen": "2026-12-31T08:55:32.357Z"
+      },
+      "628555000333": {
+        "name": "Andi",
+        "messages": 1,
+        "commands": 0,
+        "lastSeen": "2026-12-31T08:55:32.363Z"
+      }
+    },
+    "createdAt": "2026-12-31T08:55:32.037Z",
+    "lastActivityAt": "2026-12-31T08:55:32.383Z"
+  },
+  {
+    "groupId": "120363000777666@g.us",
+    "totalMessages": 11,
+    "totalCommands": 6,
+    "members": {
+      "628666000001": {
+        "name": "Rani",
+        "messages": 5,
+        "commands": 4,
+        "lastSeen": "2026-12-31T08:55:44.328Z"
+      },
+      "628666000004": {
+        "name": "Budi",
+        "messages": 3,
+        "commands": 1,
+        "lastSeen": "2026-12-31T08:55:57.210Z"
+      },
+      "628666000005": {
+        "name": "Siti",
+        "messages": 2,
+        "commands": 1,
+        "lastSeen": "2026-12-31T08:56:27.727Z"
+      },
+      "628666000006": {
+        "name": "Andi",
+        "messages": 1,
+        "commands": 0,
+        "lastSeen": "2026-12-31T08:55:57.203Z"
+      }
+    },
+    "createdAt": "2026-12-31T08:55:44.124Z",
+    "lastActivityAt": "2026-12-31T08:56:27.727Z"
+  },
+  {
+    "groupId": "120363000111222@g.us",
+    "totalMessages": 2,
+    "totalCommands": 0,
+    "members": {
+      "6285800650661": {
+        "name": "Owner",
+        "messages": 1,
+        "commands": 0,
+        "lastSeen": "2026-12-31T09:20:04.080Z"
+      },
+      "628999000111": {
+        "name": "User",
+        "messages": 1,
+        "commands": 0,
+        "lastSeen": "2026-12-31T09:20:04.094Z"
+      }
+    },
+    "createdAt": "2026-12-31T09:20:04.080Z",
+    "lastActivityAt": "2026-12-31T09:20:04.094Z"
+  },
+  {
+    "groupId": "333@g.us",
+    "totalMessages": 2,
+    "totalCommands": 2,
+    "members": {
+      "628999999999": {
+        "name": "RandomUser",
+        "messages": 2,
+        "commands": 2,
+        "lastSeen": "2026-12-31T23:23:06.638Z"
+      }
+    },
+    "createdAt": "2026-12-31T23:22:57.642Z",
+    "lastActivityAt": "2026-12-31T23:23:06.638Z"
+  },
+  {
+    "groupId": "111@g.us",
+    "totalMessages": 2,
+    "totalCommands": 2,
+    "members": {
+      "6285800650661": {
+        "name": "Handi",
+        "messages": 2,
+        "commands": 2,
+        "lastSeen": "2026-12-31T23:23:06.642Z"
+      }
+    },
+    "createdAt": "2026-12-31T23:22:57.647Z",
+    "lastActivityAt": "2026-12-31T23:23:06.642Z"
+  }
+]

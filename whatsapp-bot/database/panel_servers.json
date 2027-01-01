@@ -1,0 +1,45 @@
+[
+  {
+    "idPanel": "SRV01",
+    "name": "Panel test",
+    "description": "Panel WhatsApp Bot milik test (metadata dipulihkan dari disk)",
+    "ownerUserId": "NH01",
+    "status": "offline",
+    "botMode": "neara",
+    "specs": {
+      "ramMb": 2048,
+      "cpuPercent": 100,
+      "diskMb": 5120,
+      "planLabel": "2 GB",
+      "node": "SG-Node-01",
+      "location": "Singapore",
+      "egg": "Neara Bot Node.js 22"
+    },
+    "startupCmd": "node otak.js",
+    "entryFile": "otak.js",
+    "envVars": {
+      "PREFIX": ".",
+      "MODE": "public",
+      "BOT_NAME": "Neara Bot",
+      "OWNER_NUMBER": "6285800650661"
+    },
+    "priceMonthly": 10000,
+    "expiresAt": "2027-01-29T05:04:46.560Z",
+    "createdBy": "Handi",
+    "createdAt": "2026-12-30T05:04:46.560Z",
+    "updatedAt": "2026-12-30T05:13:29.439Z",
+    "lastStartedAt": null,
+    "consoleLogs": [
+      {
+        "ts": "2026-12-30T05:04:46.560Z",
+        "level": "info",
+        "message": "[Neara Daemon] Panel PNL-PTPLC dibuat untuk test (USR-ZEGY5)."
+      },
+      {
+        "ts": "2026-12-30T05:13:29.439Z",
+        "level": "warn",
+        "message": "[Neara Daemon] Metadata panel dipulihkan otomatis dari folder server yang tersimpan di disk."
+      }
+    ]
+  }
+]

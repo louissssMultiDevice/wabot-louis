@@ -1,0 +1,850 @@
+[
+  {
+    "id": "LEG-001",
+    "content": "Sesungguhnya bersama kesulitan selalu ada kemudahan. Jangan lelah berdoa dan berikhtiar.",
+    "author": "QS. Al-Insyirah: 6",
+    "category": "Islam",
+    "source": "QS. Al-Insyirah: 6",
+    "language": "id"
+  },
+  {
+    "id": "LEG-002",
+    "content": "Apa yang menjadi takdirmu tidak akan pernah melewatkanmu, dan apa yang bukan untukmu tidak akan pernah memaksamu.",
+    "author": "Refleksi Islami",
+    "category": "Islam",
+    "source": "Refleksi Islami",
+    "language": "id"
+  },
+  {
+    "id": "LEG-003",
+    "content": "Sabar itu bukan diam tanpa rasa, melainkan tetap menjaga hati tetap baik saat diuji.",
+    "author": "Pengingat Harian",
+    "category": "Islam",
+    "source": "Pengingat Harian",
+    "language": "id"
+  },
+  {
+    "id": "LEG-004",
+    "content": "Perbanyak syukur atas hal kecil yang sudah ada, sebab di sanalah ketenangan sering bersembunyi.",
+    "author": "Neara Bot",
+    "category": "Islam",
+    "source": "Neara Bot",
+    "language": "id"
+  },
+  {
+    "id": "LEG-005",
+    "content": "Konsistensi kecil setiap hari selalu mengalahkan rencana besar yang hanya berhenti di kepala.",
+    "author": "Neara Bot",
+    "category": "Motivasi",
+    "source": "Neara Bot",
+    "language": "id"
+  },
+  {
+    "id": "LEG-006",
+    "content": "Tidak perlu langsung sempurna untuk mulai. Langkah pertama yang jujur sudah jauh melampaui keraguan.",
+    "author": "Catatan Harian",
+    "category": "Motivasi",
+    "source": "Catatan Harian",
+    "language": "id"
+  },
+  {
+    "id": "LEG-007",
+    "content": "Hari ini mungkin terasa berat, tetapi setiap usaha yang kau rawat sedang membentuk versi terbaikmu.",
+    "author": "Neara Bot",
+    "category": "Motivasi",
+    "source": "Neara Bot",
+    "language": "id"
+  },
+  {
+    "id": "LEG-008",
+    "content": "Fokuslah pada hal yang bisa kau kendalikan hari ini, biarkan sisanya berjalan sesuai waktunya.",
+    "author": "Stoikisme",
+    "category": "Motivasi",
+    "source": "Stoikisme",
+    "language": "id"
+  },
+  {
+    "id": "LEG-009",
+    "content": "Kepercayaan pelanggan dibangun dari kejujuran kecil yang dijaga di setiap transaksi.",
+    "author": "Neara Digital Store",
+    "category": "Bisnis",
+    "source": "Neara Digital Store",
+    "language": "id"
+  },
+  {
+    "id": "LEG-010",
+    "content": "Pelayanan yang rapi dan respons cepat adalah promosi terbaik yang tidak berbayar.",
+    "author": "Catatan Usaha",
+    "category": "Bisnis",
+    "source": "Catatan Usaha",
+    "language": "id"
+  },
+  {
+    "id": "LEG-011",
+    "content": "Jangan hanya menjual produk; hadirkan rasa tenang dan kepastian kepada pembeli.",
+    "author": "Prinsip Bisnis",
+    "category": "Bisnis",
+    "source": "Prinsip Bisnis",
+    "language": "id"
+  },
+  {
+    "id": "LEG-012",
+    "content": "Laba menjaga bisnis tetap hidup, tetapi integritas membuatnya bertahan lama.",
+    "author": "Neara Bot",
+    "category": "Bisnis",
+    "source": "Neara Bot",
+    "language": "id"
+  },
+  {
+    "id": "LEG-013",
+    "content": "Tarik napas sebentar, rapikan langkah, lalu lanjutkan. Kau lebih kuat dari yang kau kira.",
+    "author": "Neara Bot",
+    "category": "Semangat",
+    "source": "Neara Bot",
+    "language": "id"
+  },
+  {
+    "id": "LEG-014",
+    "content": "Jangan bandingkan awal perjalananmu dengan babak tengah milik orang lain.",
+    "author": "Pengingat",
+    "category": "Semangat",
+    "source": "Pengingat",
+    "language": "id"
+  },
+  {
+    "id": "LEG-015",
+    "content": "Pelan-pelan asal terus maju tetap disebut bertumbuh.",
+    "author": "Neara Bot",
+    "category": "Semangat",
+    "source": "Neara Bot",
+    "language": "id"
+  },
+  {
+    "id": "LEG-016",
+    "content": "Besok selalu membawa peluang baru untuk mencoba dengan cara yang lebih bijak.",
+    "author": "Catatan Semangat",
+    "category": "Semangat",
+    "source": "Catatan Semangat",
+    "language": "id"
+  },
+  {
+    "id": "LEG-017",
+    "content": "Melepaskan bukan berarti lupa; itu berarti memberi ruang bagi hati untuk pulih.",
+    "author": "Neara Bot",
+    "category": "Move On",
+    "source": "Neara Bot",
+    "language": "id"
+  },
+  {
+    "id": "LEG-018",
+    "content": "Yang pergi memang meninggalkan kenangan, tetapi juga membuka jalan bagi hal yang lebih tepat.",
+    "author": "Catatan Hati",
+    "category": "Move On",
+    "source": "Catatan Hati",
+    "language": "id"
+  },
+  {
+    "id": "LEG-019",
+    "content": "Berhentilah menunggu penutupan dari orang yang memang memilih tidak bertahan.",
+    "author": "Refleksi",
+    "category": "Move On",
+    "source": "Refleksi",
+    "language": "id"
+  },
+  {
+    "id": "LEG-020",
+    "content": "Tidak semua bab ditulis untuk selamanya; beberapa hadir hanya untuk mendewasakan.",
+    "author": "Neara Bot",
+    "category": "Move On",
+    "source": "Neara Bot",
+    "language": "id"
+  },
+  {
+    "id": "LEG-021",
+    "content": "Istirahat bukan bentuk kemalasan; jiwa dan pikiran juga butuh ruang untuk bernapas.",
+    "author": "Neara Bot",
+    "category": "Healing",
+    "source": "Neara Bot",
+    "language": "id"
+  },
+  {
+    "id": "LEG-022",
+    "content": "Tidak apa-apa berjalan lebih lambat minggu ini. Yang penting kau tetap menjaga dirimu utuh.",
+    "author": "Self Care",
+    "category": "Healing",
+    "source": "Self Care",
+    "language": "id"
+  },
+  {
+    "id": "LEG-023",
+    "content": "Maafkan dirimu atas versi lama yang belum tahu cara mengatasi segalanya.",
+    "author": "Healing Note",
+    "category": "Healing",
+    "source": "Healing Note",
+    "language": "id"
+  },
+  {
+    "id": "LEG-024",
+    "content": "Ketenangan mulai tumbuh saat kau berhenti memaksa semua jawaban datang malam ini.",
+    "author": "Neara Bot",
+    "category": "Healing",
+    "source": "Neara Bot",
+    "language": "id"
+  },
+  {
+    "id": "LEG-025",
+    "content": "Dekat meski jauh — terkadang ditemani satu pesan sederhana sudah cukup menghangatkan malam.",
+    "author": "Neara Bot",
+    "category": "Lonely",
+    "source": "Neara Bot",
+    "language": "id"
+  },
+  {
+    "id": "LEG-026",
+    "content": "Sendiri bukan berarti tidak berharga. Ada waktu di mana tenang justru sedang menjaga hatimu.",
+    "author": "Catatan Malam",
+    "category": "Lonely",
+    "source": "Catatan Malam",
+    "language": "id"
+  },
+  {
+    "id": "LEG-027",
+    "content": "Tidak semua orang harus mengerti ceritamu; cukup satu atau dua yang mau benar-benar mendengar.",
+    "author": "Neara Bot",
+    "category": "Lonely",
+    "source": "Neara Bot",
+    "language": "id"
+  },
+  {
+    "id": "LEG-028",
+    "content": "Kalau hari ini terasa sepi, semoga esok mempertemukanmu dengan obrolan yang ringan dan tulus.",
+    "author": "Harapan",
+    "category": "Lonely",
+    "source": "Harapan",
+    "language": "id"
+  },
+  {
+    "id": "LEG-029",
+    "content": "Tidak apa-apa sedang tidak baik-baik saja. Menangis sesekali tidak mengurangi kekuatanmu.",
+    "author": "Neara Bot",
+    "category": "Sad",
+    "source": "Neara Bot",
+    "language": "id"
+  },
+  {
+    "id": "LEG-030",
+    "content": "Hujan pun punya waktunya berhenti; rasa sesak hari ini juga akan mereda perlahan.",
+    "author": "Catatan Hati",
+    "category": "Sad",
+    "source": "Catatan Hati",
+    "language": "id"
+  },
+  {
+    "id": "LEG-031",
+    "content": "Kamu sudah bertahan melewati banyak hari yang berat. Malam ini pun akan berlalu.",
+    "author": "Neara Bot",
+    "category": "Sad",
+    "source": "Neara Bot",
+    "language": "id"
+  },
+  {
+    "id": "LEG-032",
+    "content": "Simpan dulu beban yang belum sanggup kau urai malam ini. Hati yang lelah juga butuh istirahat.",
+    "author": "Pengingat Lembut",
+    "category": "Sad",
+    "source": "Pengingat Lembut",
+    "language": "id"
+  },
+  {
+    "id": "LEG-033",
+    "content": "Cinta yang sehat tidak membuatmu takut kehilangan jati diri.",
+    "author": "Catatan Hubungan",
+    "category": "Cinta",
+    "source": "Catatan Hubungan",
+    "language": "id"
+  },
+  {
+    "id": "LEG-034",
+    "content": "Yang sederhana namun konsisten selalu lebih menenangkan daripada janji yang terlalu ramai.",
+    "author": "Neara Bot",
+    "category": "Cinta",
+    "source": "Neara Bot",
+    "language": "id"
+  },
+  {
+    "id": "LEG-035",
+    "content": "Menghargai pasangan bukan hanya saat bahagia, tetapi juga saat sedang berbeda pendapat.",
+    "author": "Refleksi",
+    "category": "Cinta",
+    "source": "Refleksi",
+    "language": "id"
+  },
+  {
+    "id": "LEG-036",
+    "content": "Sahabat sejati bukan yang selalu hadir saat ramai, tetapi yang tetap tinggal saat keadaan sunyi.",
+    "author": "Neara Bot",
+    "category": "Persahabatan",
+    "source": "Neara Bot",
+    "language": "id"
+  },
+  {
+    "id": "LEG-037",
+    "content": "Pertemanan yang dewasa tidak menuntut bertemu tiap hari, cukup saling menjaga dalam doa.",
+    "author": "Catatan Sahabat",
+    "category": "Persahabatan",
+    "source": "Catatan Sahabat",
+    "language": "id"
+  },
+  {
+    "id": "LEG-038",
+    "content": "Sejauh apa pun kaki melangkah, suara orang tua selalu menjadi tempat pulang yang paling tenang.",
+    "author": "Neara Bot",
+    "category": "Keluarga",
+    "source": "Neara Bot",
+    "language": "id"
+  },
+  {
+    "id": "LEG-039",
+    "content": "Doa keluarga sering kali bekerja diam-diam di balik hal-hal baik yang terasa seperti kebetulan.",
+    "author": "Pengingat",
+    "category": "Keluarga",
+    "source": "Pengingat",
+    "language": "id"
+  },
+  {
+    "id": "LEG-040",
+    "content": "Belajarlah mendengarkan lebih lama sebelum memutuskan jawaban yang paling bijak.",
+    "author": "Pepatah",
+    "category": "Refleksi",
+    "source": "Pepatah",
+    "language": "id"
+  },
+  {
+    "id": "LEG-041",
+    "content": "Hidup bukan perlombaan cepat; ini tentang seberapa dalam kau menikmati dan memaknai langkah.",
+    "author": "Neara Bot",
+    "category": "Refleksi",
+    "source": "Neara Bot",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-001",
+    "content": "barangkali, kita hanya sedang belajar menerima hal-hal yang tak bisa kita ubah.",
+    "author": "NEARA",
+    "category": "Life & Reflection",
+    "source": "NEARA",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-002",
+    "content": "waktu tidak mengembalikan apa pun, ia hanya mengajarkan kita hidup tanpanya.",
+    "author": "NEARA",
+    "category": "Life & Reflection",
+    "source": "NEARA",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-003",
+    "content": "semakin dewasa, semakin kita memahami bahwa tidak semua hal membutuhkan jawaban.",
+    "author": "NEARA",
+    "category": "Life & Reflection",
+    "source": "NEARA",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-004",
+    "content": "hidup bukan tentang seberapa cepat sampai, melainkan seberapa banyak yang dipahami sepanjang perjalanan.",
+    "author": "NEARA",
+    "category": "Life & Reflection",
+    "source": "NEARA",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-005",
+    "content": "jangan terlalu sibuk menjadi seseorang sampai lupa menjadi diri sendiri.",
+    "author": "NEARA",
+    "category": "Life & Reflection",
+    "source": "NEARA",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-006",
+    "content": "there is a version of me that still lives in the days i cannot return to.",
+    "author": "NEARA",
+    "category": "Life & Reflection",
+    "source": "NEARA",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-007",
+    "content": "kita tumbuh menjadi asing, padahal dahulu saling mengenal sampai ke bagian paling sunyi.",
+    "author": "NEARA",
+    "category": "Sad & Heartbreak",
+    "source": "NEARA",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-008",
+    "content": "ada percakapan yang telah usai, tetapi tidak pernah benar-benar selesai di kepala.",
+    "author": "NEARA",
+    "category": "Sad & Heartbreak",
+    "source": "NEARA",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-009",
+    "content": "some memories don't hurt anymore, they just feel heavy.",
+    "author": "NEARA",
+    "category": "Sad & Heartbreak",
+    "source": "NEARA",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-010",
+    "content": "terkadang, yang paling dirindukan bukan seseorang, melainkan diri kita ketika bersamanya.",
+    "author": "NEARA",
+    "category": "Sad & Heartbreak",
+    "source": "NEARA",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-011",
+    "content": "tidak semua kehilangan datang dengan perpisahan.",
+    "author": "NEARA",
+    "category": "Sad & Heartbreak",
+    "source": "NEARA",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-012",
+    "content": "we were once everything, now we're just a memory.",
+    "author": "NEARA",
+    "category": "Sad & Heartbreak",
+    "source": "NEARA",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-013",
+    "content": "barangkali, menjadi asing adalah cara terakhir untuk saling menjaga.",
+    "author": "NEARA",
+    "category": "Sad & Heartbreak",
+    "source": "NEARA",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-014",
+    "content": "tidak semua yang patah harus disatukan kembali.",
+    "author": "NEARA",
+    "category": "Moving On & Healing",
+    "source": "NEARA",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-015",
+    "content": "letting go is also a way of choosing yourself.",
+    "author": "NEARA",
+    "category": "Moving On & Healing",
+    "source": "NEARA",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-016",
+    "content": "berhenti menunggu bukan berarti berhenti peduli.",
+    "author": "NEARA",
+    "category": "Moving On & Healing",
+    "source": "NEARA",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-017",
+    "content": "you can miss someone and still know they don't belong in your future.",
+    "author": "NEARA",
+    "category": "Moving On & Healing",
+    "source": "NEARA",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-018",
+    "content": "kelak, kita akan mengerti mengapa beberapa hal memang harus berakhir.",
+    "author": "NEARA",
+    "category": "Moving On & Healing",
+    "source": "NEARA",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-019",
+    "content": "menerima bukan berarti menyukai apa yang terjadi.",
+    "author": "NEARA",
+    "category": "Moving On & Healing",
+    "source": "NEARA",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-020",
+    "content": "jangan menetap di tempat yang sudah lama berhenti memilihmu.",
+    "author": "NEARA",
+    "category": "Moving On & Healing",
+    "source": "NEARA",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-021",
+    "content": "proses yang tidak terlihat tetap merupakan sebuah proses.",
+    "author": "NEARA",
+    "category": "Motivation & Hope",
+    "source": "NEARA",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-022",
+    "content": "you owe yourself the life you keep dreaming about.",
+    "author": "NEARA",
+    "category": "Motivation & Hope",
+    "source": "NEARA",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-023",
+    "content": "jangan jadikan satu musim buruk sebagai gambaran seluruh kehidupan.",
+    "author": "NEARA",
+    "category": "Motivation & Hope",
+    "source": "NEARA",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-024",
+    "content": "semoga langkah yang hari ini terasa berat, kelak menjadi cerita yang paling ingin kau syukuri.",
+    "author": "NEARA",
+    "category": "Motivation & Hope",
+    "source": "NEARA",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-025",
+    "content": "one day, everything you silently worked for will make sense.",
+    "author": "NEARA",
+    "category": "Motivation & Hope",
+    "source": "NEARA",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-026",
+    "content": "masa depan dibangun oleh keputusan kecil yang berani diambil hari ini.",
+    "author": "NEARA",
+    "category": "Motivation & Hope",
+    "source": "NEARA",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-027",
+    "content": "Sesungguhnya bersama kesulitan ada kemudahan.",
+    "author": "Al-Qur'an",
+    "category": "Islamic & Spiritual",
+    "source": "QS. Al-Insyirah: 6",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-028",
+    "content": "Janganlah kamu berputus asa dari rahmat Allah.",
+    "author": "Al-Qur'an",
+    "category": "Islamic & Spiritual",
+    "source": "QS. Az-Zumar: 53",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-029",
+    "content": "Boleh jadi kamu membenci sesuatu, padahal ia baik bagimu.",
+    "author": "Al-Qur'an",
+    "category": "Islamic & Spiritual",
+    "source": "QS. Al-Baqarah: 216",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-030",
+    "content": "Allah tidak membebani seseorang melainkan sesuai kesanggupannya.",
+    "author": "Al-Qur'an",
+    "category": "Islamic & Spiritual",
+    "source": "QS. Al-Baqarah: 286",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-031",
+    "content": "Maka ingatlah kepada-Ku, Aku pun akan ingat kepadamu.",
+    "author": "Al-Qur'an",
+    "category": "Islamic & Spiritual",
+    "source": "QS. Al-Baqarah: 152",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-032",
+    "content": "Dan hanya kepada Tuhanmulah hendaknya kamu berharap.",
+    "author": "Al-Qur'an",
+    "category": "Islamic & Spiritual",
+    "source": "QS. Al-Insyirah: 8",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-033",
+    "content": "Sesungguhnya Allah bersama orang-orang yang sabar.",
+    "author": "Al-Qur'an",
+    "category": "Islamic & Spiritual",
+    "source": "QS. Al-Baqarah: 153",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-034",
+    "content": "Maka sudahilah sedihmu yang belum sudah.",
+    "author": "FSTVLST",
+    "category": "Music & Lyrics",
+    "source": "Menantang Rasi Bintang, FSTVLST",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-035",
+    "content": "Kapan terakhir kali kamu dapat tertidur tenang?",
+    "author": "Hindia",
+    "category": "Music & Lyrics",
+    "source": "Secukupnya, Hindia",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-036",
+    "content": "Yang tak bisa terobati, biarlah mengering sendiri.",
+    "author": "Hindia",
+    "category": "Music & Lyrics",
+    "source": "Evaluasi, Hindia",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-037",
+    "content": "Tenangkan hati, semua ini bukan salahmu.",
+    "author": "Kunto Aji",
+    "category": "Music & Lyrics",
+    "source": "Rehat, Kunto Aji",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-038",
+    "content": "Langit dan laut saling membantu.",
+    "author": "Nadin Amizah",
+    "category": "Music & Lyrics",
+    "source": "Sorai, Nadin Amizah",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-039",
+    "content": "I had all and then most of you.",
+    "author": "Lord Huron",
+    "category": "Music & Lyrics",
+    "source": "The Night We Met, Lord Huron",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-040",
+    "content": "I wish I were Heather.",
+    "author": "Conan Gray",
+    "category": "Music & Lyrics",
+    "source": "Heather, Conan Gray",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-041",
+    "content": "Your lips, my lips, apocalypse.",
+    "author": "Cigarettes After Sex",
+    "category": "Music & Lyrics",
+    "source": "Apocalypse, Cigarettes After Sex",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-042",
+    "content": "Do you think I have forgotten?",
+    "author": "The 1975",
+    "category": "Music & Lyrics",
+    "source": "About You, The 1975",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-043",
+    "content": "Oh, simple thing, where have you gone?",
+    "author": "Keane",
+    "category": "Music & Lyrics",
+    "source": "Somewhere Only We Know, Keane",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-044",
+    "content": "somewhere between letting go and holding on, i found myself.",
+    "author": "NEARA",
+    "category": "Additional Neara Quotes",
+    "source": "NEARA",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-045",
+    "content": "semoga kita tidak kehilangan rasa syukur hanya karena terlalu sibuk mengejar sesuatu.",
+    "author": "NEARA",
+    "category": "Additional Neara Quotes",
+    "source": "NEARA",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-046",
+    "content": "Does it ever drive you crazy just how fast the night changes?",
+    "author": "One Direction",
+    "category": "Music & Lyrics",
+    "source": "Night Changes, One Direction",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-047",
+    "content": "Everything that you have ever dreamed of disappearing when you wake up.",
+    "author": "One Direction",
+    "category": "Music & Lyrics",
+    "source": "Night Changes, One Direction",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-048",
+    "content": "The story of my life, I take her home, I drive all night to keep her warm.",
+    "author": "One Direction",
+    "category": "Music & Lyrics",
+    "source": "Story of My Life, One Direction",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-049",
+    "content": "Right now, I wish you were here with me.",
+    "author": "One Direction",
+    "category": "Music & Lyrics",
+    "source": "Right Now, One Direction",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-050",
+    "content": "For your eyes only, I will show you my heart.",
+    "author": "One Direction",
+    "category": "Music & Lyrics",
+    "source": "If I Could Fly, One Direction",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-051",
+    "content": "I have loved you since we were eighteen.",
+    "author": "One Direction",
+    "category": "Music & Lyrics",
+    "source": "18, One Direction",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-052",
+    "content": "You should know you are the one I want to spend my whole life with.",
+    "author": "Rex Orange County",
+    "category": "Music & Lyrics",
+    "source": "Best Friend, Rex Orange County",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-053",
+    "content": "I still want to be your favorite boy.",
+    "author": "Rex Orange County",
+    "category": "Music & Lyrics",
+    "source": "Best Friend, Rex Orange County",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-054",
+    "content": "What if I lose it all? Stay right beside me through the night.",
+    "author": "Rex Orange County",
+    "category": "Music & Lyrics",
+    "source": "Pluto Projector, Rex Orange County",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-055",
+    "content": "I want to be the one you look at when the world feels loud.",
+    "author": "Rex Orange County",
+    "category": "Music & Lyrics",
+    "source": "Sunflower, Rex Orange County",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-056",
+    "content": "Loving is easy when everything is perfect.",
+    "author": "Rex Orange County",
+    "category": "Music & Lyrics",
+    "source": "Loving Is Easy, Rex Orange County",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-057",
+    "content": "Maybe I am too busy being yours to fall for somebody new.",
+    "author": "Arctic Monkeys",
+    "category": "Music & Lyrics",
+    "source": "Do I Wanna Know?, Arctic Monkeys",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-058",
+    "content": "Lights will guide you home, and ignite your bones.",
+    "author": "Coldplay",
+    "category": "Music & Lyrics",
+    "source": "Fix You, Coldplay",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-059",
+    "content": "Nobody said it was easy, no one ever said it would be this hard.",
+    "author": "Coldplay",
+    "category": "Music & Lyrics",
+    "source": "The Scientist, Coldplay",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-060",
+    "content": "Every time I look into your eyes I see it, you are all I need.",
+    "author": "Daniel Caesar",
+    "category": "Music & Lyrics",
+    "source": "Best Part, Daniel Caesar & H.E.R.",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-061",
+    "content": "If I could see through walls, I could see you are faking.",
+    "author": "NIKI",
+    "category": "Music & Lyrics",
+    "source": "Lowkey, NIKI",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-062",
+    "content": "We are never getting older, we just learn to let things go.",
+    "author": "Frank Ocean",
+    "category": "Music & Lyrics",
+    "source": "Self Control, Frank Ocean",
+    "language": "en"
+  },
+  {
+    "id": "NRQ-063",
+    "content": "Ada alasan mengapa hati memilih pulang ke tempat yang sama.",
+    "author": "Tulus",
+    "category": "Music & Lyrics",
+    "source": "Hati-Hati di Jalan, Tulus",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-064",
+    "content": "Pastikan riuh akhiri malammu dengan tenang.",
+    "author": "Perunggu",
+    "category": "Music & Lyrics",
+    "source": "Pastikan Riuh Akhiri Malammu, Perunggu",
+    "language": "id"
+  },
+  {
+    "id": "NRQ-065",
+    "content": "And I will always be right here, waiting for the answer.",
+    "author": "Reality Club",
+    "category": "Music & Lyrics",
+    "source": "Is It The Answer?, Reality Club",
+    "language": "en"
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "name": "Neara versi theboys",
+  "description": "Control deck and modular WhatsApp bot suite featuring Business & Marketplace, Plugin Management, protected Main Owner access, and live command testing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

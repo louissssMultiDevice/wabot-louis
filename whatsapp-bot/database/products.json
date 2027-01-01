@@ -1,0 +1,54 @@
+[
+  {
+    "id": "PXNH01",
+    "name": "Pembuatan Website",
+    "category": "Jasa",
+    "price": 25000,
+    "discountPercent": 0,
+    "stock": 11,
+    "description": "Mau punya website sendiri tapi mager ngoding? Gue bikinin dari nol, desain rapi, cepet dibuka, & sesuai selera lo. Buat toko, portfolio, landing page, semua bisa! Mulai 25k aja.",
+    "active": true,
+    "createdBy": "6285800650661",
+    "createdAt": "2026-12-29T12:00:00.000Z",
+    "updatedAt": "2026-12-29T13:51:50.729Z"
+  },
+  {
+    "id": "PXNH02",
+    "name": "Pengeditan Website",
+    "category": "Jasa",
+    "price": 5000,
+    "discountPercent": 0,
+    "stock": 10,
+    "description": "Website lo error? Ada typo? File berantakan? Sini gue beresin. Benerin typo, perbaiki tampilan, sampai rapihin file yang rusak. Website lo balik normal, kayak baru lagi. (mulai 5k)",
+    "active": true,
+    "createdBy": "6285800650661",
+    "createdAt": "2026-12-29T12:00:00.000Z",
+    "updatedAt": "2026-12-29T12:00:00.000Z"
+  },
+  {
+    "id": "PXNH03",
+    "name": "Pembuatan Bot WhatsApp",
+    "category": "Jasa",
+    "price": 15000,
+    "discountPercent": 0,
+    "stock": 10,
+    "description": "Punya asisten WA pribadi yang kerja 24/7! Bisa auto-reply, order, photobooth, AI, game, dll. Tinggal request fitur, gue bikinin botnya dari nol sampe jalan. Mulai 15k aja.",
+    "active": true,
+    "createdBy": "6285800650661",
+    "createdAt": "2026-12-29T12:00:00.000Z",
+    "updatedAt": "2026-12-29T12:00:00.000Z"
+  },
+  {
+    "id": "PXNH04",
+    "name": "Pengeditan Bot WhatsApp",
+    "category": "Jasa",
+    "price": 5000,
+    "discountPercent": 0,
+    "stock": 10,
+    "description": "Bot lo error? Mati total? Command gak jalan? Sini gue benerin. Ganti nama, tambah fitur, ubah menu, sampai benerin bot yang rusak parah. Garansi sampe jalan lagi! (mulai 5k)",
+    "active": true,
+    "createdBy": "6285800650661",
+    "createdAt": "2026-12-29T12:00:00.000Z",
+    "updatedAt": "2026-12-29T12:00:00.000Z"
+  }
+]

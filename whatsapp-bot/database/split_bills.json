@@ -1,0 +1,377 @@
+[
+  {
+    "title": "Ngopi Bareng",
+    "items": [
+      {
+        "name": "Ngopi Bareng",
+        "price": 180000,
+        "people": [
+          "Orang 1",
+          "Orang 2",
+          "Orang 3",
+          "Orang 4"
+        ]
+      }
+    ],
+    "subtotal": 180000,
+    "serviceAmount": 0,
+    "servicePct": 0,
+    "taxAmount": 0,
+    "taxPct": 0,
+    "deliveryAmount": 0,
+    "discountAmount": 0,
+    "grandTotal": 180000,
+    "perPerson": [
+      {
+        "name": "Orang 1",
+        "share": 45000,
+        "paid": 0
+      },
+      {
+        "name": "Orang 2",
+        "share": 45000,
+        "paid": 0
+      },
+      {
+        "name": "Orang 3",
+        "share": 45000,
+        "paid": 0
+      },
+      {
+        "name": "Orang 4",
+        "share": 45000,
+        "paid": 0
+      },
+      {
+        "name": "Pengunjung",
+        "share": 0,
+        "paid": 180000
+      }
+    ],
+    "transfers": [
+      {
+        "from": "Orang 1",
+        "to": "Pengunjung",
+        "amount": 45000
+      },
+      {
+        "from": "Orang 2",
+        "to": "Pengunjung",
+        "amount": 45000
+      },
+      {
+        "from": "Orang 3",
+        "to": "Pengunjung",
+        "amount": 45000
+      },
+      {
+        "from": "Orang 4",
+        "to": "Pengunjung",
+        "amount": 45000
+      }
+    ],
+    "id": "SBNH01",
+    "chatId": "6289900000099@s.whatsapp.net",
+    "createdAt": "2026-12-31T17:16:39.955Z"
+  },
+  {
+    "title": "Ngopi Bareng",
+    "items": [
+      {
+        "name": "Ngopi Bareng",
+        "price": 180000,
+        "people": [
+          "Orang 1",
+          "Orang 2",
+          "Orang 3",
+          "Orang 4"
+        ]
+      }
+    ],
+    "subtotal": 180000,
+    "serviceAmount": 0,
+    "servicePct": 0,
+    "taxAmount": 0,
+    "taxPct": 0,
+    "deliveryAmount": 0,
+    "discountAmount": 0,
+    "grandTotal": 180000,
+    "perPerson": [
+      {
+        "name": "Orang 1",
+        "share": 45000,
+        "paid": 0
+      },
+      {
+        "name": "Orang 2",
+        "share": 45000,
+        "paid": 0
+      },
+      {
+        "name": "Orang 3",
+        "share": 45000,
+        "paid": 0
+      },
+      {
+        "name": "Orang 4",
+        "share": 45000,
+        "paid": 0
+      },
+      {
+        "name": "Pengunjung",
+        "share": 0,
+        "paid": 180000
+      }
+    ],
+    "transfers": [
+      {
+        "from": "Orang 1",
+        "to": "Pengunjung",
+        "amount": 45000
+      },
+      {
+        "from": "Orang 2",
+        "to": "Pengunjung",
+        "amount": 45000
+      },
+      {
+        "from": "Orang 3",
+        "to": "Pengunjung",
+        "amount": 45000
+      },
+      {
+        "from": "Orang 4",
+        "to": "Pengunjung",
+        "amount": 45000
+      }
+    ],
+    "id": "SBNH02",
+    "chatId": "6289900000099@s.whatsapp.net",
+    "createdAt": "2026-12-31T17:16:45.670Z"
+  },
+  {
+    "title": "Ngopi Bareng",
+    "items": [
+      {
+        "name": "Ngopi Bareng",
+        "price": 180000,
+        "people": [
+          "Orang 1",
+          "Orang 2",
+          "Orang 3",
+          "Orang 4"
+        ]
+      }
+    ],
+    "subtotal": 180000,
+    "serviceAmount": 0,
+    "servicePct": 0,
+    "taxAmount": 0,
+    "taxPct": 0,
+    "deliveryAmount": 0,
+    "discountAmount": 0,
+    "grandTotal": 180000,
+    "perPerson": [
+      {
+        "name": "Orang 1",
+        "share": 45000,
+        "paid": 0
+      },
+      {
+        "name": "Orang 2",
+        "share": 45000,
+        "paid": 0
+      },
+      {
+        "name": "Orang 3",
+        "share": 45000,
+        "paid": 0
+      },
+      {
+        "name": "Orang 4",
+        "share": 45000,
+        "paid": 0
+      },
+      {
+        "name": "Web",
+        "share": 0,
+        "paid": 180000
+      }
+    ],
+    "transfers": [
+      {
+        "from": "Orang 1",
+        "to": "Web",
+        "amount": 45000
+      },
+      {
+        "from": "Orang 2",
+        "to": "Web",
+        "amount": 45000
+      },
+      {
+        "from": "Orang 3",
+        "to": "Web",
+        "amount": 45000
+      },
+      {
+        "from": "Orang 4",
+        "to": "Web",
+        "amount": 45000
+      }
+    ],
+    "id": "SBNH01",
+    "chatId": "6289900000099@s.whatsapp.net",
+    "createdAt": "2026-12-31T17:17:11.059Z"
+  },
+  {
+    "title": "Ngopi Bareng",
+    "items": [
+      {
+        "name": "Ngopi Bareng",
+        "price": 180000,
+        "people": [
+          "Orang 1",
+          "Orang 2",
+          "Orang 3",
+          "Orang 4"
+        ]
+      }
+    ],
+    "subtotal": 180000,
+    "serviceAmount": 0,
+    "servicePct": 0,
+    "taxAmount": 0,
+    "taxPct": 0,
+    "deliveryAmount": 0,
+    "discountAmount": 0,
+    "grandTotal": 180000,
+    "perPerson": [
+      {
+        "name": "Orang 1",
+        "share": 45000,
+        "paid": 0
+      },
+      {
+        "name": "Orang 2",
+        "share": 45000,
+        "paid": 0
+      },
+      {
+        "name": "Orang 3",
+        "share": 45000,
+        "paid": 0
+      },
+      {
+        "name": "Orang 4",
+        "share": 45000,
+        "paid": 0
+      },
+      {
+        "name": "Pengunjung",
+        "share": 0,
+        "paid": 180000
+      }
+    ],
+    "transfers": [
+      {
+        "from": "Orang 1",
+        "to": "Pengunjung",
+        "amount": 45000
+      },
+      {
+        "from": "Orang 2",
+        "to": "Pengunjung",
+        "amount": 45000
+      },
+      {
+        "from": "Orang 3",
+        "to": "Pengunjung",
+        "amount": 45000
+      },
+      {
+        "from": "Orang 4",
+        "to": "Pengunjung",
+        "amount": 45000
+      }
+    ],
+    "id": "SBNH01",
+    "chatId": "6289900000099@s.whatsapp.net",
+    "createdAt": "2026-12-31T17:17:49.732Z"
+  },
+  {
+    "title": "Ngopi Bareng",
+    "items": [
+      {
+        "name": "Ngopi Bareng",
+        "price": 185000,
+        "people": [
+          "Orang 1",
+          "Orang 2",
+          "Orang 3",
+          "Orang 4"
+        ]
+      }
+    ],
+    "subtotal": 185000,
+    "serviceAmount": 0,
+    "servicePct": 0,
+    "taxAmount": 0,
+    "taxPct": 0,
+    "deliveryAmount": 0,
+    "discountAmount": 0,
+    "grandTotal": 185000,
+    "perPerson": [
+      {
+        "name": "Orang 1",
+        "share": 46250,
+        "paid": 0
+      },
+      {
+        "name": "Orang 2",
+        "share": 46250,
+        "paid": 0
+      },
+      {
+        "name": "Orang 3",
+        "share": 46250,
+        "paid": 0
+      },
+      {
+        "name": "Orang 4",
+        "share": 46250,
+        "paid": 0
+      },
+      {
+        "name": "Pengunjung",
+        "share": 0,
+        "paid": 185000
+      }
+    ],
+    "transfers": [
+      {
+        "from": "Orang 1",
+        "to": "Pengunjung",
+        "amount": 46250
+      },
+      {
+        "from": "Orang 2",
+        "to": "Pengunjung",
+        "amount": 46250
+      },
+      {
+        "from": "Orang 3",
+        "to": "Pengunjung",
+        "amount": 46250
+      },
+      {
+        "from": "Orang 4",
+        "to": "Pengunjung",
+        "amount": 46250
+      }
+    ],
+    "id": "SBNH01",
+    "chatId": "6289900000099@s.whatsapp.net",
+    "createdAt": "2027-01-01T00:18:22.134Z"
+  }
+]
